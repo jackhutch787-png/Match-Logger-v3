@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JH Match Logger v2.6 — FotMob</title>
+<style>
+:root{
+ --bg:#081019;--panel:#101a25;--panel2:#14202c;--panel3:#182735;--line:#223140;
+ --text:#eef3f7;--muted:#7f8d9b;--blue:#2f83f5;--blue2:#165ebd;--green:#55d68f;
+ --yellow:#f4c542;--red:#ef6262;--input:#0d1721;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default}
+.app{height:100vh;display:flex}
+.sidebar{width:158px;flex:0 0 158px;background:#0d1721;border-right:1px solid #182532;display:flex;flex-direction:column}
+.brand{height:54px;display:flex;align-items:center;padding:0 17px;font-weight:850;font-size:14px}
+.brandmark{color:#55d68f;font-size:20px;margin-right:7px}.brand span{color:#f3f7fa}
+.nav{padding:8px 10px}.nav button{width:100%;border:0;background:none;color:#7e8c99;text-align:left;border-radius:7px;padding:9px 10px;margin:2px 0;font-size:11px;font-weight:700}
+.nav button:hover{background:#142331;color:#dfe8ee}.nav button.active{background:#124b96;color:#fff}
+.sidebar-bottom{margin-top:auto;padding:12px 16px;color:#7e8c99;font-size:9px}
+.switchrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.switch{width:30px;height:17px;border-radius:20px;background:#31404d;position:relative}.switch.on{background:#2381ef}.switch:after{content:"";position:absolute;top:3px;left:3px;width:11px;height:11px;border-radius:50%;background:#fff;transition:.12s}.switch.on:after{left:16px}
+.save-status{display:flex;gap:6px;align-items:center}.app-version{margin-top:7px;color:#52616e;font-size:8px;font-weight:700}.save-dot{width:6px;height:6px;border-radius:50%;background:#52d48c}
+.main{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column}
+.top{height:42px;flex:0 0 42px;border-bottom:1px solid #182532;display:flex;align-items:center;padding:0 14px}
+.top-spacer{flex:1}.top-status{font-size:9px;color:#6f8090;border:1px solid #1c2a37;border-radius:20px;padding:5px 9px}
+.content{flex:1;min-height:0;padding:13px;overflow:auto}
+.view{display:none;height:100%}.view.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px}
+.btn{border:1px solid var(--line);background:#14212c;color:#dfe7ed;border-radius:7px;padding:8px 11px;font-size:10px;font-weight:750}.btn:hover{background:#1b2a37}.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}.btn.danger{color:#ff7777}.btn.small{padding:5px 8px;font-size:9px}
+input,select,textarea{background:var(--input);color:var(--text);border:1px solid #253544;border-radius:6px;padding:8px 9px;outline:0}input:focus,select:focus,textarea:focus{border-color:#377fc9}
+.page-head{display:flex;align-items:center;margin-bottom:11px}.page-head h1{font-size:19px;margin:0}.page-head .sub{font-size:9px;color:var(--muted);margin-top:3px}.page-actions{margin-left:auto;display:flex;gap:7px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:10px}.tabs button{border:0;background:none;color:#7f8d9b;padding:8px 4px;font-size:10px;font-weight:750}.tabs button.active{color:#e9f0f5;border-bottom:2px solid #3788ef}
+.filters{display:flex;gap:7px;margin-bottom:10px}.filters select{width:170px}.filters input{width:155px}.filters .btn{padding:7px 10px}
+.day-label{font-size:9px;color:#8493a1;text-transform:uppercase;font-weight:800;margin:12px 2px 5px}
+.fixture-list{display:flex;flex-direction:column;gap:4px}
+.fixture{width:100%;display:grid;grid-template-columns:82px 42px 1fr;align-items:center;border:1px solid #202e3b;background:#101a25;color:var(--text);border-radius:7px;padding:8px 11px;text-align:left}
+.fixture:hover{background:#152431;border-color:#2e4557}.fixture .ftime{font-weight:850;font-size:12px}.fixture .fdate{font-size:8px;color:#687886;margin-top:2px}.fixture .comp{font-size:8px;color:#8a98a4}.fixture .teams{font-size:12px;font-weight:700}.fixture .teams span{color:#5f7180;margin:0 6px}.fixture .bar{width:3px;height:22px;background:#267be8;display:inline-block;margin-right:8px;border-radius:2px;vertical-align:middle}
+.match-shell{height:100%;display:flex;flex-direction:column;min-height:0}
+.match-head{display:grid;grid-template-columns:180px 1fr auto auto auto auto;gap:14px;align-items:center;padding:11px 13px;margin-bottom:7px}
+.label{font-size:8px;color:#71818f;text-transform:uppercase;letter-spacing:.9px;font-weight:850}.match-value{font-size:11px;font-weight:800;margin-top:4px}.tc{color:#2e8bff;font-size:18px;font-weight:850;font-variant-numeric:tabular-nums}
+.banner{padding:8px 11px;background:#092b1c;border:1px solid #174b31;color:#62d995;border-radius:7px;font-size:9px;font-weight:700;margin-bottom:7px}
+.match-grid{flex:1;min-height:0;display:grid;grid-template-columns:480px minmax(620px,1fr);gap:8px}
+.lineup-card,.logger-card{min-height:0;overflow:hidden}
+.lineup-card{display:flex;flex-direction:column}.lineup-head{display:grid;grid-template-columns:1fr 1fr}.teamtab{padding:9px 6px;text-align:center;font-size:10px;font-weight:850;border-bottom:1px solid var(--line);background:#172330}.teamtab.home{background:#0758a9}.teamtab.away{background:#e9edf0;color:#101820}
+.lineups{flex:1;overflow:hidden;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}.team-lineup{min-width:0;border:1px solid #1d2d3b;border-radius:7px;overflow:hidden;background:#0d1721}.team-lineup-title{font-size:10px;color:#a9b6c1;padding:5px 7px;text-transform:uppercase;font-weight:850;background:#14202c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player{width:100%;display:grid;grid-template-columns:25px 1fr;border:0;border-bottom:1px solid #1b2936;background:transparent;color:#dbe4ea;padding:4px 6px;text-align:left;font-size:10px;line-height:1.15}.player:hover{background:#182a3a}.player .num{color:#82909d}.player .pname{font-weight:700}.player.selected{background:#173c68;color:#fff}
+.subs-label{text-align:center;color:#9ba9b5;font-size:9px;font-weight:850;padding:5px 0 3px;background:#111e29}.manual-edit{margin:6px}.search-player{margin:5px 6px}.search-player input{width:100%;font-size:9px}
+.logger-card{display:flex;flex-direction:column}
+.keyword-row{display:grid;grid-template-columns:1fr 145px;gap:7px;padding:7px}
+.keywords{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.cam{border:1px solid #243442;background:#14202b;color:#cfd9e0;border-radius:5px;padding:5px 2px;font-size:8px;font-weight:800}.cam.active{background:#174f86;border-color:#3c9aff;color:#fff}.keyword{border:1px solid #243442;background:#14202b;color:#d6e0e7;border-radius:6px;padding:7px 6px;text-align:left;font-size:8px;font-weight:750;min-height:30px}.keyword:hover{background:#1b2a37}.keyword.active{border-color:#2f8bf7;background:#17395f;color:#fff}.keyword.red.active{border-color:#e95d5d;background:#552327}.keyword.yellow.active{border-color:#e6bd39;background:#4d421b}
+.rating{border:1px solid var(--line);background:#121d28;border-radius:7px;padding:5px}.rating h4{font-size:8px;color:#728290;margin:2px 5px 5px;text-transform:uppercase}.ratebtn{width:100%;border:1px solid #263644;background:#15212c;color:#f3c844;border-radius:6px;margin:3px 0;padding:6px;font-size:10px}.ratebtn span{display:block;font-size:7px;color:#788895;margin-top:2px}
+.event-wrap{flex:1;min-height:0;border:1px solid var(--line);margin:0 7px 7px;border-radius:7px;display:flex;flex-direction:column;overflow:hidden}
+.event-title{display:flex;align-items:center;padding:8px 9px;border-bottom:1px solid var(--line);font-size:9px;font-weight:850;color:#81909d}.event-title input{margin-left:auto;width:145px;padding:5px 7px;font-size:8px}
+.event-table{width:100%;border-collapse:collapse;font-size:11px}.event-table th{text-align:left;color:#8fa0ad;font-size:9px;text-transform:uppercase;padding:8px;border-bottom:1px solid #202e3a}.event-table td{padding:7px 8px;border-bottom:1px solid #192733;vertical-align:middle}.event-table td:nth-child(2){font-size:13px;font-weight:850;color:#72adff;font-variant-numeric:tabular-nums;white-space:nowrap}.event-table tr.active{background:#18365a}.event-table tr:hover{background:#142a40}.event-table input{width:100%;padding:6px;font-size:11px}.xbtn{border:0;background:none;color:#657582;font-size:12px}.xbtn:hover{color:#ff7474}
+.log-footer{padding:6px 9px;display:flex;gap:20px;color:#7d8b97;font-size:8px;border-top:1px solid var(--line)}.log-footer b{color:#e7edf1}.log-footer .clear{margin-left:auto;color:#ff7777;border:1px solid #4d2930;background:#21151a;border-radius:6px;padding:5px 7px}
+.home-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:8px}.stat{padding:11px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.stat .n{font-size:20px;color:#4c9eff;font-weight:850}.stat .l{font-size:7px;color:#738390;text-transform:uppercase;margin-top:2px}
+.report-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.report-head h2{font-size:14px}.report-filters{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:9px;margin-bottom:8px}.report-table{width:100%;border-collapse:collapse;font-size:8px}.report-table th,.report-table td{padding:7px;border-bottom:1px solid #1d2a36;text-align:left}.report-table th{color:#71818e;text-transform:uppercase;font-size:7px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:100}.modal.open{display:flex}.modalbox{width:min(680px,92vw);max-height:88vh;overflow:auto;background:#111b26;border:1px solid #2a3948;border-radius:10px;padding:14px}.modalbox h3{margin:0;font-size:14px}.modal-head{display:flex;align-items:center;margin-bottom:12px}.modal-head .close{margin-left:auto}
+.team-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.team-edit textarea{width:100%;height:260px;resize:vertical;font-size:9px;line-height:1.6}.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}
+.interview-layout{height:100%;display:flex;flex-direction:column}.interview-head{display:flex;align-items:center;padding:11px 13px;margin-bottom:7px}.interview-head .right{margin-left:auto;display:flex;gap:25px;align-items:center}.interview-grid{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(500px,1fr);gap:7px}.interviews-left{display:flex;flex-direction:column;padding:8px}.interview-list{flex:1;overflow:auto}.interview-item{padding:10px;border-bottom:1px solid #1d2a36;font-size:9px}.interview-item.active{background:#173c68}.interview-controls{margin-top:auto;display:flex;flex-direction:column;gap:7px}.mark{height:44px;font-size:13px;font-weight:900}.interview-topics{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.topic{border:1px solid #243442;background:#14202b;color:#d6e0e7;border-radius:6px;padding:8px;font-size:8px;text-align:left}.topic.active{background:#17395f;border-color:#2f8bf7}.interview-main{display:flex;flex-direction:column}.quote-input{width:100%}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.setting{padding:13px}.setting h3{font-size:11px;margin:0 0 5px}.setting p{font-size:9px;color:#7f8e9b;line-height:1.5}.setting-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:18px;right:18px;background:#152431;border:1px solid #33516a;color:#eaf2f8;border-radius:7px;padding:8px 11px;font-size:9px;opacity:0;transform:translateY(6px);pointer-events:none;transition:.15s;z-index:200}.toast.show{opacity:1;transform:none}
+@media(max-width:1000px){.sidebar{width:130px;flex-basis:130px}.match-grid{grid-template-columns:225px minmax(420px,1fr)}.keywords{grid-template-columns:repeat(3,1fr)}}
+
+/* v2.6: gallery readability; no changes to the capture workflow. */
+.brand{padding:0 9px;font-size:13px;white-space:nowrap}
+.match-head{display:flex;flex-wrap:wrap;gap:8px 12px;padding:8px 10px}.match-head>div:nth-child(2){flex:1;min-width:145px}.match-head .btn{white-space:nowrap}
+.match-grid{grid-template-columns:minmax(310px,38%) minmax(0,1fr);gap:8px}
+.lineups{align-items:stretch;min-height:0;overflow:auto;padding:5px;gap:5px}
+.team-lineup{display:flex;flex-direction:column;min-height:min-content;overflow:visible}
+.teamtab{font-size:13px;padding:8px 4px;overflow-wrap:anywhere}
+.team-lineup-title,.subs-label{font-size:11px;flex:none;padding:4px 5px;white-space:normal;overflow-wrap:anywhere}
+.player{flex:1 0 auto;min-height:22px;grid-template-columns:27px minmax(0,1fr);align-items:center;gap:3px;padding:2px 5px;font-size:clamp(12px,1.65vh,16px);line-height:1.12}
+.player .num{font-weight:750;color:#a9b9c7}.player .pname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player.selected .num{color:#e3efff}
+.search-player input{font-size:12px;padding:5px 7px}.manual-edit{font-size:11px;margin:4px 6px}
+.keyword-row{grid-template-columns:minmax(0,1fr) 86px;gap:6px;flex:none;padding:7px}
+.keywords{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:start}
+.keyword-group{display:flex;flex-direction:column;gap:4px;min-width:0}
+.keyword-group h4{margin:0;padding:4px 2px;text-align:center;font-size:10px;color:#a9bed0;letter-spacing:.15px;border-bottom:1px solid #31475a}
+.keyword{min-height:26px;padding:4px 5px;font-size:11px;line-height:1.15;overflow-wrap:anywhere;text-align:center}
+.rating h4{font-size:10px}.ratebtn{font-size:15px;padding:5px 2px}.ratebtn span{font-size:8px}
+#cameraButtons{grid-template-columns:repeat(10,minmax(0,1fr)) !important;gap:5px !important}
+.cam{font-size:17px;min-height:33px;padding:4px 2px;overflow-wrap:anywhere}.cam:hover{border-color:#70adf4}
+.logger-card{overflow:auto}.event-wrap{flex:1 0 150px}.event-table{min-width:640px}.event-table th,.event-table td{padding:5px 4px}.event-table td:last-child{white-space:nowrap}.event-table input{min-width:48px}.edit-event{font-size:10px;padding:4px 6px;margin-right:2px;color:#a8d0ff}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.edit-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b8c6d1}.edit-grid input,.edit-grid select,.edit-grid textarea{width:100%;font-size:14px}.edit-wide{grid-column:1/-1}.edit-grid textarea{min-height:70px;resize:vertical}.edit-help{font-size:11px;line-height:1.4;color:#9eafbe;margin:10px 0}.edit-error{color:#ff9e9e;font-size:12px;min-height:16px}.edit-grid select option{color:var(--text)}
+@media(max-width:1200px){.sidebar{width:130px;flex-basis:130px}.brand{font-size:11px}.match-grid{grid-template-columns:minmax(290px,37%) minmax(0,1fr)}.keyword-row{grid-template-columns:minmax(0,1fr) 70px}.keyword{font-size:10px}.keyword-group h4{font-size:9px}.cam{font-size:15px}}
+@media(max-height:780px){.player{font-size:12px;min-height:20px}.teamtab{font-size:12px;padding:5px}.keyword{min-height:23px}.cam{min-height:29px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><span class="brandmark">✓</span> JH Match Logger</div>
+ <nav class="nav">
+  <button data-view="logger">▣ &nbsp; Logger</button>
+  <button data-view="matches" class="active">▦ &nbsp; Matches</button>
+  <button data-view="reports">▥ &nbsp; Reports</button>
+  <button data-view="interviews">♟ &nbsp; Interview Logger</button>
+  <button data-view="settings">⚙ &nbsp; Settings</button>
+ </nav>
+ <div class="sidebar-bottom">
+  <div class="switchrow">◐ Dark Mode <span class="switch on" id="darkSwitch"></span></div>
+  <div class="save-status"><span class="save-dot"></span><span id="saveStatus">Saved —</span></div>
+  <div class="app-version">v2.6.0</div>
+ </div>
+</aside>
+<main class="main">
+ <div class="top"><div class="top-spacer"></div><div class="top-status" id="globalStatus">Sky Sports data · ready</div></div>
+ <div class="content">
+
+  <section id="matchesView" class="view active">
+   <div class="page-head"><div><h1>Matches</h1><div class="sub" id="fixtureCount">FotMob parser test · 9 competitions</div></div><div class="page-actions"><button class="btn" id="refreshBtn">Refresh fixtures</button><button class="btn blue" id="manualBtn">Manual match</button></div></div>
+   <div class="tabs"><button class="active" data-matchtab="fixtures">Fixtures</button><button data-matchtab="saved">Saved logs</button></div>
+   <div id="fixturesTab">
+    <div class="filters"><select id="compFilter"><option value="ALL">All supported competitions</option></select><input id="teamSearch" placeholder="Search team..."><button class="btn" id="todayBtn">Today</button><input id="dateInput" type="date"></div>
+    <div id="fixtureList" class="fixture-list"></div>
+   </div>
+   <div id="savedTab" style="display:none"></div>
+  </section>
+
+  <section id="loggerView" class="view">
+   <div class="match-shell">
+    <div class="match-head card">
+     <div><div class="label">Competition</div><select id="loggerComp" style="width:170px"></select></div>
+     <div><div class="label">Match</div><div class="match-value" id="loggerMatch">No match selected</div></div>
+     <div><div class="label">Date</div><div class="match-value" id="loggerDate">—</div></div>
+     <div><div class="label">Kick-off</div><div class="match-value" id="loggerKick">—</div></div>
+     <div><div class="label">Time Code</div><div class="tc" id="globalTc">00:00:00:00</div></div>
+     <button class="btn" id="newMatchBtn">◉ New Match</button><button class="btn blue" id="getLineupsBtn">⟳ Get Line-ups</button><button class="btn" id="teamSheetsBtn">✎ Team Sheets</button>
+    </div>
+    <div class="banner" id="loggerBanner">Select a fixture from Matches to begin.</div>
+    <div class="match-grid">
+     <aside class="card lineup-card">
+      <div class="lineup-head"><div class="teamtab home" id="homeTeam">HOME</div><div class="teamtab away" id="awayTeam">AWAY</div></div>
+      <div class="lineups" id="lineups"></div>
+      <button class="btn small manual-edit" id="editTeamsBtn">✎ Edit teams manually</button>
+      <div class="search-player"><input id="playerSearch" placeholder="⌕ Search player..."></div>
+     </aside>
+     <section class="card logger-card">
+      <div class="keyword-row">
+       <div class="keywords" id="keywords"></div>
+       <div class="rating"><h4>Star rating</h4><button class="ratebtn" data-rate="1">★<span>ONE STAR</span></button><button class="ratebtn" data-rate="2">★★<span>TWO STAR</span></button><button class="ratebtn" data-rate="3">★★★<span>THREE STAR</span></button><div style="font-size:7px;color:#748390;padding:3px">Player → keyword → rating. Press 1, 2, 3.</div></div>
+      </div>
+      <div style="padding:0 7px 7px"><div class="label" style="margin-bottom:5px">Cameras <span style="color:#536575;font-weight:600;text-transform:none;letter-spacing:0">(select after choosing a player)</span></div><div id="cameraButtons" style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px"></div><div style="display:flex;gap:5px;margin-top:5px"><input id="customCamera" placeholder="Custom camera e.g. RF2" style="flex:1;padding:6px;font-size:8px"><button class="btn small" id="addCamera">Add custom</button><input id="evsInput" placeholder="EVS clip number" style="width:130px;padding:6px;font-size:8px"><button class="btn small" id="saveLogMeta">Save meta</button></div></div>
+      <div class="event-wrap">
+       <div class="event-title">EVENT LOG <input id="eventSearch" placeholder="Filter this log..."></div>
+       <div style="flex:1;min-height:0;overflow:auto"><table class="event-table"><thead><tr><th>Clip number</th><th>Time code</th><th>Player</th><th>Team</th><th>Event</th><th>Cameras</th><th>EVS</th><th>Rating</th><th>Notes</th><th></th></tr></thead><tbody id="eventBody"></tbody></table></div>
+       <div class="log-footer"><span>Events <b id="eventCount">0</b></span><span id="homeCount">Home 0</span><span id="awayCount">Away 0</span><button class="btn small" id="exportBtn">Export CSV</button><button class="clear" id="clearLogBtn">▣ Clear Log</button></div>
+      </div>
+     </section>
+    </div>
+   </div>
+  </section>
+
+  <section id="reportsView" class="view">
+   <div class="page-head"><div><h1>Match Log</h1><div class="sub" id="reportMatchSub">Choose a match</div></div><div class="page-actions"><input id="reportGlobalSearch" placeholder="⌕ Search a player across every match..."></div></div>
+   <div class="summary" id="reportSummary"></div>
+   <div class="card report-filters"><select id="rPlayer"><option>Any player</option></select><select id="rEvent"><option>Any event</option></select><select id="rTeam"><option>Any team</option></select><select id="rRating"><option>Any</option><option>1</option><option>2</option><option>3</option></select><button class="btn" id="resetReports">Reset filters</button></div>
+   <div class="card" style="overflow:auto;max-height:calc(100vh - 200px)"><table class="report-table"><thead><tr><th>Clip number</th><th>Time code</th><th>Player</th><th>Team</th><th>Event</th><th>Rating</th><th>Notes</th></tr></thead><tbody id="reportBody"></tbody></table></div>
+  </section>
+
+  <section id="interviewsView" class="view">
+   <div class="interview-layout">
+    <div class="card interview-head"><div><div class="label">Match</div><div class="match-value" id="intMatch">No match selected</div></div><div class="right"><div><div class="label">Interview</div><div id="intSpeaker">—</div></div><div><div class="label">Time of day</div><div class="tc" id="intTod">00:00:00:00</div></div><div><div class="label">Interview time</div><div style="color:#4ed78d;font-weight:850" id="intDur">00:00</div></div><button class="btn" id="intBack">← Back to match selection</button></div></div>
+    <div class="banner">Interview logger: start an interview, then press MARK as each answer ends and the next question starts.</div>
+    <div class="interview-grid">
+     <aside class="card interviews-left"><div class="label" style="padding:4px">Interviews</div><div class="interview-list" id="intList"></div><button class="btn small" id="addInterview">⊕ Add interview</button><div class="interview-controls"><button class="btn blue" id="startInterview">Start I/V Log</button><button class="btn blue mark" id="markInterview">MARK <span style="font-size:8px">space</span></button><button class="btn danger" id="endInterview">End I/V Log</button></div></aside>
+     <section class="card interview-main">
+      <div style="padding:10px"><div class="label" style="margin-bottom:7px">Topics</div><div class="interview-topics" id="topics"></div></div>
+      <div class="event-wrap" style="margin-top:0"><div class="event-title">INTERVIEW LOG <input id="intSearch" placeholder="Filter this log..."></div><div style="flex:1;overflow:auto"><table class="event-table"><thead><tr><th>Clip number</th><th>Time of day</th><th>I/V time</th><th>Speaker</th><th>Topic</th><th>Rating</th><th>Quote</th><th></th></tr></thead><tbody id="intBody"></tbody></table></div><div class="log-footer"><span>Entries <b id="intCount">0</b></span><span>Duration <b id="intFooterDur">00:00</b></span><button class="clear" id="clearInt">▣ Clear Log</button></div></div>
+     </section>
+    </div>
+   </div>
+  </section>
+
+  <section id="settingsView" class="view">
+   <div class="page-head"><div><h1>Settings</h1><div class="sub">Logger preferences and Sky Sports data connection</div></div></div>
+   <div class="settings-grid">
+    <div class="card setting"><h3>Data source</h3><p>This build uses Sky Sports' football Scores & Fixtures pages as the primary source. Match links point back to Sky Sports match centres for line-up retrieval when available.</p><div class="setting-row"><span>Fixture source</span><b>Sky Sports</b></div><div class="setting-row"><span>Local saving</span><b>On</b></div></div>
+    <div class="card setting"><h3>Connection</h3><p>Parser-test build: fixtures are loaded from FotMob and hard-filtered to the nine supported competitions. Each fixture stores its FotMob match ID for the next line-up integration step. Successful results are cached by date.</p><button class="btn" id="testSky">Test FotMob connection</button><div id="testResult" class="sub" style="margin-top:8px">Not tested.</div></div>
+    <div class="card setting"><h3>Logging behaviour</h3><div class="setting-row"><span>Player click creates event instantly</span><span class="switch on"></span></div><div class="setting-row"><span>Timestamp is captured on click</span><span class="switch on"></span></div><div class="setting-row"><span>Time code format</span><b>HH:MM:SS:FF</b></div></div>
+    <div class="card setting"><h3>Storage</h3><p>Logs and manually entered team sheets stay in this browser on this device.</p><button class="btn danger" id="wipeData">Clear all saved logger data</button></div>
+   </div>
+  </section>
+ </div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="manualModal"><div class="modalbox"><div class="modal-head"><h3>New match</h3><button class="btn small close">Close</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="mComp" placeholder="Competition"><input id="mDate" type="date"><input id="mHome" placeholder="Home team"><input id="mAway" placeholder="Away team"><input id="mKick" placeholder="Kick-off e.g. 19:45"><input id="mHref" placeholder="Match URL (optional)"></div><div class="modal-actions"><button class="btn blue" id="createManual">Create match</button></div></div></div>
+
+<div class="modal" id="teamModal"><div class="modalbox"><div class="modal-head"><h3>Team Sheets</h3><button class="btn small close">Close</button></div><div class="team-edit-grid"><div class="team-edit"><div class="label">Home starters (one per line: number name)</div><textarea id="homeSheet"></textarea><div class="label" style="margin-top:8px">Home substitutes</div><textarea id="homeSubs"></textarea></div><div class="team-edit"><div class="label">Away starters (one per line: number name)</div><textarea id="awaySheet"></textarea><div class="label" style="margin-top:8px">Away substitutes</div><textarea id="awaySubs"></textarea></div></div><div class="modal-actions"><button class="btn blue" id="saveSheets">Save team sheets</button></div></div></div>
+
+<div class="modal" id="interviewModal"><div class="modalbox" style="width:min(600px,92vw)"><div class="modal-head"><h3>New Interview</h3><button class="btn small close">Close</button></div><div class="label">Competition</div><select id="intComp" style="width:100%;margin:5px 0 9px"></select><div class="label">Match</div><select id="intMatchSelect" style="width:100%;margin:5px 0 9px"></select><div class="label">Speaker</div><input id="intSpeakerInput" placeholder="e.g. Cole Palmer" style="width:100%;margin:5px 0"><div class="modal-actions"><button class="btn blue" id="createInterview">Start</button></div></div></div>
+
+<div class="modal" id="editEventModal"><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="editEventTitle"><div class="modal-head"><h3 id="editEventTitle">Edit log entry</h3><button class="btn small close">Cancel</button></div>
+<form id="editEventForm"><div class="edit-grid">
+<label>Player / subject<input id="editEventPlayer" list="editEventPlayers" autocomplete="off" required><datalist id="editEventPlayers"></datalist></label>
+<label>Team<select id="editEventTeam"></select></label>
+<label>Timecode (HH:MM:SS:FF)<input id="editEventTime" placeholder="19:45:00:00" required></label>
+<label>Incident<select id="editEventIncident"></select></label>
+<label>Clip number<input id="editEventClip"></label><label>EVS clip number<input id="editEventEvs"></label>
+<label class="edit-wide">Cameras (comma separated)<input id="editEventCameras" placeholder="3, 7, RF2"></label>
+<label>Rating<select id="editEventRating"><option value="">No rating</option><option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option></select></label>
+<label class="edit-wide">Notes<textarea id="editEventNote"></textarea></label>
+</div><p class="edit-help">Changes update only this log. Editing a substitution record does not change the current team sheets.</p><div class="edit-error" id="editEventError" role="alert"></div><div class="modal-actions"><button class="btn" type="button" id="cancelEventEdit">Cancel</button><button class="btn blue" type="submit">Save changes</button></div></form></div></div>
+
+<script>
+const STORE='LLMatchLoggerFotMobParserV23'; // Preserve existing v2.5 logs and team sheets.
+const COMPETITIONS=['Premier League','Championship','League One','League Two','WSL','EFL Trophy','Carabao Cup','UEFA Europa League','UEFA Europa Conference League'];
+const FOTMOB_COMPETITION_ALIASES={
+ 'premier league':'Premier League',
+ 'championship':'Championship',
+ 'league one':'League One',
+ 'efl league one':'League One',
+ 'league two':'League Two',
+ 'efl league two':'League Two',
+ "women's super league":'WSL',
+ 'womens super league':'WSL',
+ 'wsl':'WSL',
+ 'efl trophy':'EFL Trophy',
+ 'football league trophy':'EFL Trophy',
+ 'vertu trophy':'EFL Trophy',
+ 'carabao cup':'Carabao Cup',
+ 'efl cup':'Carabao Cup',
+ 'league cup':'Carabao Cup',
+ 'europa league':'UEFA Europa League',
+ 'uefa europa league':'UEFA Europa League',
+ 'conference league':'UEFA Europa Conference League',
+ 'uefa conference league':'UEFA Europa Conference League',
+ 'uefa europa conference league':'UEFA Europa Conference League'
+};
+const COMP_ALIASES={
+ 'Premier League':'premier league',
+ 'Championship':'championship',
+ 'League One':'league one',
+ 'League Two':'league two',
+ 'WSL':"women's super league",
+ 'EFL Trophy':'efl trophy',
+ 'Carabao Cup':'carabao cup',
+ 'UEFA Europa League':'uefa europa league',
+ 'UEFA Europa Conference League':'uefa europa conference league'
+};
+
+const KEYWORD_GROUPS=[
+ ['Attacking',['GOAL','SHOT','CHANCE','CROSS','POST / BAR HIT','RUN / SKILL','HOLD UP PLAY','WING PLAY','OFFSIDE']],
+ ['Defensive',['TACKLE','INTERCEPTION','CLEARANCE','SAVE','BLOCK','PRESSING']],
+ ['General play',['PASS','TEAM SHAPE','AERIAL DUEL','PASSING FROM BACK','BAD PLAY','FOUL','PENALTY INCIDENT','YELLOW CARD','RED CARD']],
+ ['Production',['CLOSE UP','SUBSTITUTION']]
+];
+const KEYWORDS=KEYWORD_GROUPS.flatMap(([,items])=>items);
+const TOPICS=['TEAM NEWS','INJURY','TRANSFER','CONTRACT','PERFORMANCE','TACTICS','REFEREE / VAR','PRAISE','CRITICISM','EMOTIONAL','CONTROVERSY','FUTURE / NEXT GAME','FANS','OWNERSHIP','INDIVIDUAL PLAYER','QUOTE OF THE DAY'];
+
+let db=loadDB(), fixtures=[], current=null, activeEventId=null, currentTab='fixtures', interviewState=null, fixtureSourceState='';
+function emptyDB(){return {logs:{},sheets:{},manual:[],interviews:{},settings:{},cameraPresets:{},fixtureCache:{}}}
+function loadDB(){try{const x=JSON.parse(localStorage.getItem(STORE));return x?{...emptyDB(),...x,fixtureCache:x.fixtureCache||{}}:emptyDB()}catch(e){return emptyDB()}}
+function saveDB(){localStorage.setItem(STORE,JSON.stringify(db));document.getElementById('saveStatus').textContent='Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+
+function nowTc(){const d=new Date();const ff=Math.floor(d.getMilliseconds()/40);return [d.getHours(),d.getMinutes(),d.getSeconds(),ff].map(n=>String(n).padStart(2,'0')).join(':')}
+function tick(){document.getElementById('globalTc').textContent=nowTc();document.getElementById('globalStatus').textContent=fixtureSourceState|| (fixtures.length?`${fixtures.length} fixtures`:'FotMob · ready');if(interviewState?.running){document.getElementById('intTod').textContent=nowTc();document.getElementById('intDur').textContent=fmtDur((Date.now()-interviewState.started)/1000)}}setInterval(tick,40);tick();
+function fmtDur(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>e.classList.remove('show'),1800)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date())}
+function ukDateObj(s){return new Date(s+'T12:00:00')}
+function localHref(h){if(!h)return'';if(h.startsWith('http'))return h;if(h.startsWith('//'))return 'https:'+h;return 'https://www.skysports.com'+(h.startsWith('/')?h:'/'+h)}
+
+async function getTextDirect(url){
+ if(window.llBridge?.fetchSky){const x=await window.llBridge.fetchSky(url);if(!x?.html||x.html.length<200)throw Error('Empty Sky page');return x.html}
+ const r=await fetch(url,{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);const t=await r.text();if(t.length<200)throw Error('Empty response');return t
+}
+async function fetchSkyPage(url){
+ if(window.llBridge?.fetchSky){
+  try{
+   const x=await window.llBridge.fetchSky(url);
+   if(!x?.html||x.html.length<200)throw Error('Empty Sky page');
+   return {text:x.html,html:x.html,bodyText:x.text||'',links:x.links||[],url:x.url||url,via:'native-rendered'};
+  }catch(e){throw Error('Sky Sports could not be reached by the desktop app: '+e.message)}
+ }
+ throw Error('Sky Sports desktop connection unavailable');
+}
+function cleanText(x){return String(x||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim()}
+function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date())}
+function localHref(h){if(!h)return'';if(h.startsWith('http'))return h;if(h.startsWith('//'))return 'https:'+h;return 'https://www.skysports.com'+(h.startsWith('/')?h:'/'+h)}
+function dateHeadingToISO(text,year){
+ const m=cleanText(text).match(/^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(\d{1,2})(?:st|nd|rd|th)\s+(January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+(\d{4}))?$/i);
+ if(!m)return null;const months={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};return `${m[3]||year}-${String(months[m[2].toLowerCase()]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`
+}
+function normalizeCompetition(text){
+ const raw=cleanText(text).replace(/[’]/g,"'");
+ const t=raw.toLowerCase().replace(/\s+/g,' ').trim();
+ // Sky uses sponsor/short labels. Map only exact competition headings we explicitly support.
+ if(/^premier league$/.test(t)) return 'Premier League';
+ if(/^sky bet championship$/.test(t) || /^championship$/.test(t)) return 'Championship';
+ if(/^sky bet league one$/.test(t) || /^efl league one$/.test(t) || /^league one$/.test(t)) return 'League One';
+ if(/^sky bet league two$/.test(t) || /^efl league two$/.test(t) || /^league two$/.test(t)) return 'League Two';
+ if(/^barclays women's super league$/.test(t) || /^women's super league$/.test(t) || /^women’s super league$/.test(t)) return 'WSL';
+ if(/^efl trophy(?: .*)?$/.test(t) || /^vertu trophy(?: .*)?$/.test(t)) return 'EFL Trophy';
+ if(/^carabao cup(?: .*)?$/.test(t) || /^efl cup(?: .*)?$/.test(t)) return 'Carabao Cup';
+ if(/^uefa europa league$/.test(t) || /^europa league$/.test(t)) return 'UEFA Europa League';
+ if(/^uefa conference league$/.test(t) || /^uefa europa conference league$/.test(t) || /^conference league$/.test(t)) return 'UEFA Europa Conference League';
+ return null;
+}
+function makeFixture(home,away,time,comp,date,href='',raw=''){
+ home=cleanText(home).replace(/^.*?(?:app\.football\.scores_fixtures\.[a-z_]+\s+)+/i,'').trim();
+ away=cleanText(away).replace(/\s+(?:Kick-off at.*)$/i,'').trim();
+ if(!home||!away||home.length>70||away.length>70||home.toLowerCase()===away.toLowerCase())return null;
+ const key=`${comp}|${home}|${away}|${time||''}`.toLowerCase();
+ const normalizedHref=localHref(href||'');
+ const matchId=extractSkyMatchId(normalizedHref);
+ return {home,away,time:cleanText(time||''),comp,date,href:normalizedHref,matchId,status:/postponed/i.test(raw)?'Postponed':'',id:'sky_'+btoa(unescape(encodeURIComponent(key))).replace(/[^a-z0-9]/gi,'').slice(0,28)};
+}
+function fixtureFromRaw(raw,comp,date,href=''){
+ raw=cleanText(raw); if(!raw)return null;
+ raw=raw.replace(/app\.football\.scores_fixtures\.[a-z_]+/gi,' ').replace(/^view fixture\s+/i,'').replace(/\s+/g,' ').trim();
+ // Sky accessibility anchors can contain both a machine phrase and a human phrase.
+ // Prefer the machine phrase first: "Home are scheduled to play Away . 3.00pm".
+ let m=raw.match(/^(.+?)\s+are scheduled to play\s+(.+?)\s*\.\s*([0-9]{1,2})\.([0-9]{2})\s*(am|pm)/i);
+ if(m)return makeFixture(m[1],m[2],`${m[3]}:${m[4]}${m[5]}`,comp,date,href,raw);
+ // Human-readable Sky phrase: "Home vs Away. Kick-off at 3:00pm".
+ m=raw.match(/(?:^|\s)([^.]+?)\s+vs\s+(.+?)(?:\.\s*)?Kick-off\s+at\s+([0-9]{1,2}(?::|\.)[0-9]{2}\s*(?:am|pm)|[0-9]{1,2}\s*(?:am|pm))\s*$/i);
+ if(m)return makeFixture(m[1],m[2],m[3],comp,date,href,raw);
+ m=raw.match(/^(.+?)\s+vs\s+(.+?)(?:\.|\s)+([0-9]{1,2}:[0-9]{2}\s*(?:am|pm)|[0-9]{1,2}\.\d{2}\s*(?:am|pm))\s*$/i);
+ if(m)return makeFixture(m[1],m[2],m[3].replace('.',':'),comp,date,href,raw);
+ // Postponed / abandoned fixture descriptions.
+ m=raw.match(/^(.+?)\s+vs\s+(.+?)(?:\.\s*)?(?:Postponed|Abandoned)(?:\s*:\s*.*)?$/i);
+ if(m)return makeFixture(m[1],m[2],'',comp,date,href,raw+' Postponed');
+ // Completed/live: Home score Away score followed by status. We retain the fixture but don't invent a KO time.
+ m=raw.match(/^(.+?)\s+(\d+)\s+(.+?)\s+(\d+)\s+(?:FT|HT|AET|LIVE|\d+['’])/i);
+ if(m)return makeFixture(m[1],m[3],'',comp,date,href,raw);
+ return null;
+}
+function fixtureFromAnchor(a,comp,date){
+ const href=a.getAttribute('href')||a.href||'';
+ let node=a, best='';
+ for(let i=0;i<5 && node;i++,node=node.parentElement){
+   const txt=cleanText(node.innerText||node.textContent||'');
+   if(txt && txt.length<350 && /\bvs\b/i.test(txt) && /kick-off|\d{1,2}\.\d{2}\s*(?:am|pm)/i.test(txt)){best=txt;break;}
+ }
+ const candidates=[best,a.getAttribute('aria-label'),a.getAttribute('title'),a.textContent].filter(Boolean);
+ for(const raw of candidates){const f=fixtureFromRaw(raw,comp,date,href);if(f)return f;}
+ return null;
+}
+function parseSkyDailyPage(raw,date){
+ const out=[],seen=new Set();
+ const doc=new DOMParser().parseFromString(String(raw),'text/html');
+ const add=(f)=>{
+   if(!f || !COMPETITIONS.includes(f.comp)) return;
+   const key=`${f.comp}|${f.home}|${f.away}`.toLowerCase();
+   const old=out.find(x=>`${x.comp}|${x.home}|${x.away}`.toLowerCase()===key);
+   // Prefer a version that contains a real kick-off time and a real match URL.
+   if(old){
+     if(!old.time && f.time) Object.assign(old,{time:f.time});
+     if(!old.href && f.href) Object.assign(old,{href:f.href,matchId:f.matchId});
+     return;
+   }
+   seen.add(key);out.push(f);
+ };
+
+ // Primary parser: Sky groups fixtures under competition headings. Only anchors in a supported
+ // section are considered, and every resulting row is checked against COMPETITIONS again.
+ let currentComp=null;
+ const headings=[...doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6')];
+ for(const h of headings){
+   const c=normalizeCompetition(h.textContent||'');
+   currentComp=c;
+   if(!c) continue;
+   let el=h.nextElementSibling;
+   while(el && !/^H[1-6]$/.test(el.tagName)){
+     for(const a of el.querySelectorAll?.('a[href]')||[]){
+       const f=fixtureFromAnchor(a,currentComp,date); if(f)add(f);
+     }
+     if(el.matches?.('a[href]')){const f=fixtureFromAnchor(el,currentComp,date);if(f)add(f);}
+     el=el.nextElementSibling;
+   }
+ }
+ // Secondary parser: use the rendered text line immediately following each competition heading.
+ // This is specifically for Sky's accessibility structure where the fixture anchor and description
+ // are siblings. We do not parse any line unless a supported competition has just been seen.
+ let bodyComp=null;
+ const lines=String(doc.body?.innerText||'').split(/\n+/).map(cleanText).filter(Boolean);
+ for(let i=0;i<lines.length;i++){
+   const line=lines[i];
+   const c=normalizeCompetition(line);
+   if(c){bodyComp=c;continue;}
+   if(/^(?:Football Calendar|Go to today|Today|Yesterday|Tomorrow|View full .* table)$/i.test(line))continue;
+   // Any obvious competition heading that is not supported terminates the current section.
+   if(/(?:league|cup|trophy|premiership|super league|nations league|international match|national league|premier league)/i.test(line) && !normalizeCompetition(line)){
+     bodyComp=null;continue;
+   }
+   if(bodyComp){
+     const f=fixtureFromRaw(line,bodyComp,date); if(f)add(f);
+   }
+ }
+ return out.filter(f=>COMPETITIONS.includes(f.comp));
+}
+function extractKickoff(text){
+ const t=cleanText(text);
+ let m=t.match(/Kick-off\s+at\s+([0-9]{1,2}(?::|\.)[0-9]{2}\s*(?:am|pm))/i);
+ if(!m)m=t.match(/\b([0-9]{1,2}(?::|\.)[0-9]{2}\s*(?:am|pm))\b/i);
+ return m?m[1].replace('.',':'):'';
+}
+async function enrichFixture(f){
+ if(f.time && f.href)return f;
+ if(!window.llBridge?.resolveSkyFixture)return f;
+ try{
+  const r=await window.llBridge.resolveSkyFixture({home:f.home,away:f.away,date:f.date,href:f.href||''});
+  if(r?.href)f.href=localHref(r.href);
+  if(!f.time && r?.text)f.time=extractKickoff(r.text);
+  f.matchId=extractSkyMatchId(f.href);
+ }catch(e){}
+ return f;
+}
+async function enrichFixtures(rows){
+ const pending=rows.filter(f=>!f.time||!f.href);let cursor=0;
+ async function worker(){while(cursor<pending.length){const f=pending[cursor++];await enrichFixture(f)}}
+ await Promise.all(Array.from({length:Math.min(3,pending.length)},()=>worker()));
+ return rows;
+}
+function normalizeFotmobCompetition(league){
+ const leagueId=String(league?.id||league?.primaryId||'');
+ if(leagueId==='142')return 'EFL Trophy';
+ const raw=cleanText(league?.name||league?.localizedName||'').replace(/[’]/g,"'").toLowerCase();
+ const mapped=FOTMOB_COMPETITION_ALIASES[raw]||null;
+ if(!mapped)return null;
+ // Domestic competitions must be the English competition, preventing similarly named leagues elsewhere.
+ if(['Premier League','Championship','League One','League Two','WSL','EFL Trophy','Carabao Cup'].includes(mapped)){
+   const cc=String(league?.ccode||league?.countryCode||'').toUpperCase();
+   if(cc && cc!=='ENG')return null;
+ }
+ return mapped;
+}
+function fotmobKickoff(match){
+ const utc=match?.status?.utcTime;
+ if(utc){
+   const d=new Date(utc);
+   if(!Number.isNaN(d.getTime())) return d.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false});
+ }
+ const raw=cleanText(match?.time||'');
+ const m=raw.match(/(?:^|\s)(\d{1,2}):(\d{2})(?:\s|$)/);
+ return m?`${String(m[1]).padStart(2,'0')}:${m[2]}`:'';
+}
+function parseFotmobMatches(payload,date){
+ const out=[],seen=new Set();
+ for(const league of payload?.leagues||[]){
+   const comp=normalizeFotmobCompetition(league);
+   if(!comp)continue;
+   for(const m of league.matches||[]){
+     const home=cleanText(m?.home?.longName||m?.home?.name||'');
+     const away=cleanText(m?.away?.longName||m?.away?.name||'');
+     const fotmobId=String(m?.id||'').trim();
+     if(!home||!away||!fotmobId)continue;
+     const key=`${comp}|${fotmobId}`;
+     if(seen.has(key))continue;seen.add(key);
+     out.push({
+       id:`fotmob_${fotmobId}`,fotmobId,leagueId:String(m?.leagueId||league?.id||league?.primaryId||''),
+       homeId:String(m?.home?.id||''),awayId:String(m?.away?.id||''),
+       comp,date,home,away,time:fotmobKickoff(m),
+       status:m?.status?.cancelled?'Cancelled':(m?.status?.finished?'FT':(m?.status?.started?'Live':'')),
+       href:`https://www.fotmob.com/en-GB/matches/${fotmobId}`
+     });
+   }
+ }
+ return out.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||a.comp.localeCompare(b.comp));
+}
+async function loadFotmobFixtures(date){
+ if(!window.llBridge?.fetchFotmobMatches)throw new Error('FotMob bridge is unavailable');
+ const result=await window.llBridge.fetchFotmobMatches(date);
+ const rows=parseFotmobMatches(result?.data,date);
+ const allowed=new Set(COMPETITIONS);
+ const filtered=rows.filter(f=>allowed.has(f.comp));
+ if(filtered.length){
+   db.fixtureCache[date]={};for(const f of filtered){(db.fixtureCache[date][f.comp] ||= []).push(f)}saveDB();
+   return {rows:filtered,errors:[],url:result?.url||''};
+ }
+ throw new Error('FotMob returned no fixtures from the nine supported competitions for this date');
+}
+async function refreshFixtures(){
+ const date=document.getElementById('dateInput').value||today();
+ document.getElementById('globalStatus').textContent='Loading FotMob fixtures…';
+ document.getElementById('fixtureList').innerHTML='<div class="card" style="padding:15px;color:#82919e">Loading the 9 supported competitions from FotMob…</div>';
+ try{
+  const result=await loadFotmobFixtures(date);fixtures=result.rows;
+  fixtureSourceState=`FotMob · ${fixtures.length} fixtures`;
+  document.getElementById('fixtureCount').textContent=`${fixtures.length} FotMob fixtures for ${date}`;
+  populateCompFilters();renderFixtures();populateLoggerComp();
+  toast(`Loaded ${fixtures.length} FotMob fixtures`);
+ }catch(e){
+  const cached=Object.values(db.fixtureCache?.[date]||{}).flat().filter(f=>String(f.id||'').startsWith('fotmob_'));
+  fixtures=cached.length?cached:db.manual.filter(x=>x.date===date);
+  fixtureSourceState=cached.length?'FotMob unavailable · showing cached fixtures':'FotMob unavailable';
+  document.getElementById('fixtureCount').textContent=cached.length?`${cached.length} cached FotMob fixtures for ${date}`:`FotMob error: ${e.message||e}`;
+  populateCompFilters();renderFixtures();populateLoggerComp();
+  toast(cached.length?'FotMob connection failed — showing cached fixtures.':`FotMob failed: ${e.message||e}`);
+ }
+}
+function populateCompFilters(){const s=document.getElementById('compFilter');const cur=s.value;s.innerHTML='<option value="ALL">All supported competitions</option>'+COMPETITIONS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(COMPETITIONS.includes(cur))s.value=cur}
+function populateLoggerComp(){const s=document.getElementById('loggerComp');s.innerHTML=COMPETITIONS.map(c=>`<option>${esc(c)}</option>`).join('');if(current)s.value=current.comp}
+function renderFixtures(){
+ const comp=document.getElementById('compFilter').value, q=document.getElementById('teamSearch').value.trim().toLowerCase();
+ const fs=fixtures.filter(f=>(comp==='ALL'||f.comp===comp)&&(!q||`${f.home} ${f.away}`.toLowerCase().includes(q)));
+ const groups={};fs.forEach(f=>(groups[f.date||document.getElementById('dateInput').value]??=[]).push(f));
+ const box=document.getElementById('fixtureList'); if(!fs.length){box.innerHTML='<div class="card" style="padding:15px;color:#7f8e9b">No fixtures found for this date/filter.</div>';return}
+ box.innerHTML=Object.entries(groups).map(([date,list])=>`<div><div class="day-label">${ukDateObj(date).toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div>${list.map(f=>`<button class="fixture" data-fixture="${esc(f.id)}"><div><div class="ftime">${esc(f.time||'TBC')}</div><div class="fdate">${esc(date)}</div></div><div><span class="bar"></span><span class="comp">${esc(shortComp(f.comp))}</span></div><div class="teams">${esc(f.home)} <span>v</span> ${esc(f.away)}</div></button>`).join('')}</div>`).join('')
+}
+function shortComp(c){return c==='Premier League'?'PL':c==='Championship'?'CH':c==='League One'?'L1':c==='League Two'?'L2':c==='WSL'?'WSL':c==='EFL Trophy'?'ET':c==='Carabao Cup'?'CC':c==='UEFA Europa League'?'UEL':c==='UEFA Europa Conference League'?'UECL':c}
+
+function openFixture(f){
+ current=f;db.logs[f.id]=db.logs[f.id]||[];
+ const existing=getSheet(f);
+ const existingTeamsMatch=existing.sourceHome&&existing.sourceAway&&
+   cleanText(existing.sourceHome).toLowerCase()===cleanText(f.home).toLowerCase()&&
+   cleanText(existing.sourceAway).toLowerCase()===cleanText(f.away).toLowerCase();
+ if(!existingTeamsMatch||!Array.isArray(existing.home)||existing.home.length!==11||!Array.isArray(existing.away)||existing.away.length!==11){
+   delete db.sheets[f.id];
+ }
+ saveDB();showView('logger');
+ document.getElementById('loggerComp').value=f.comp;document.getElementById('loggerMatch').textContent=`${f.home} vs ${f.away}`;
+ document.getElementById('loggerDate').textContent=f.date?new Date(f.date+'T12:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
+ document.getElementById('loggerKick').textContent=f.time||'TBC';
+ document.getElementById('homeTeam').textContent=(f.home||'HOME').toUpperCase();document.getElementById('awayTeam').textContent=(f.away||'AWAY').toUpperCase();
+ document.getElementById('loggerBanner').textContent=db.sheets[f.id]?'Team sheets loaded — continuing this match.':'Select a player to start logging.';
+ renderLineups();renderEvents();
+}
+function showView(name){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(name+'View').classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ if(name==='reports')renderReports();if(name==='interviews')renderInterviewHome();
+}
+function getSheet(f){return db.sheets[f.id]||{home:[],away:[],homeSubs:[],awaySubs:[]}}
+function parseSheet(text){return String(text||'').split(/\n+/).map((x,i)=>{x=x.trim();if(!x)return null;let m=x.match(/^(\d+)\s+(.+)$/);return m?{num:m[1],name:m[2]}:{num:'',name:x}}).filter(Boolean)}
+function sheetText(a){return (a||[]).map(p=>(p.num?p.num+' ':'')+p.name).join('\n')}
+function renderLineups(){
+ const box=document.getElementById('lineups');if(!current){box.innerHTML='<div style="padding:12px;color:#7d8b98;font-size:11px">No match selected.</div>';return}
+ const s=getSheet(current);const q=document.getElementById('playerSearch').value.toLowerCase();
+ const block=(side,team,players,subs)=>`<section class="team-lineup"><div class="team-lineup-title">${esc(team)} · STARTING XI</div>${players.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>playerBtn(side,p,team)).join('')}<div class="subs-label">SUBSTITUTES</div>${subs.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>playerBtn(side,p,team,true)).join('')}</section>`;
+ box.innerHTML=block('home',current.home,s.home||[],s.homeSubs||[])+block('away',current.away,s.away||[],s.awaySubs||[]);
+ const x=selectedLog();const names=[x?.primaryPlayer?.name,x?.secondaryPlayer?.name].filter(Boolean);document.querySelectorAll('.player').forEach(b=>b.classList.toggle('selected',names.includes(b.dataset.name)));
+}
+function playerBtn(side,p,team,sub=false){const id=esc(side+'|'+p.num+'|'+p.name);return `<button class="player" data-player="${id}" data-name="${esc(p.name)}" data-team="${esc(team)}" data-side="${esc(side)}" data-sub="${sub?'1':'0'}"><span class="num">${esc(p.num)}</span><span class="pname" title="${esc(p.name)}">${esc(p.name)}</span></button>`}
+
+function extractSkyMatchId(href){
+ const u=localHref(href); if(!u)return '';
+ try{
+   const x=new URL(u);
+   const m=x.pathname.match(/\/football\/[^/]+\/(\d+)\/?$/i);
+   return m?m[1]:'';
+ }catch(e){return ''}
+}
+function skyTeamsUrl(href){
+ const u=localHref(href); if(!u)return '';
+ try{
+   const x=new URL(u);
+   if(/\/teams\/\d+\/?$/i.test(x.pathname))return x.href;
+   const id=extractSkyMatchId(x.href);
+   const slug=x.pathname.match(/^\/football\/([^/]+)\/(?:\d+)?$/i);
+   if(id&&slug){x.pathname=`/football/${slug[1]}/teams/${id}`;x.search='';x.hash='';return x.href;}
+   return '';
+ }catch(e){return ''}
+}
+async function resolveSkyTeamsUrl(f){
+ let href=localHref(f?.href||'');
+ if(!href && window.llBridge?.resolveSkyFixture){
+   const r=await window.llBridge.resolveSkyFixture({home:f.home,away:f.away,date:f.date,href:''});
+   if(r?.href){href=localHref(r.href);f.href=href;f.matchId=extractSkyMatchId(href);if(!f.time)f.time=extractKickoff(r.text||'');saveDB();}
+ }
+ if(!href)return '';
+ if(/\/teams\/\d+\/?(?:$|[?#])/i.test(href))return href;
+ try{
+   const matchPage=await fetchSkyPage(href);
+   const direct=(matchPage.links||[]).find(x=>/\/football\/[^/]+\/teams\/\d+\/?(?:$|[?#])/i.test(x.href||''));
+   if(direct?.href)return localHref(direct.href);
+   const named=(matchPage.links||[]).find(x=>/^teams$/i.test(cleanText(x.text||x.aria||'')) && /skysports\.com/i.test(x.href||''));
+   if(named?.href)return localHref(named.href);
+ }catch(e){}
+ const sameId=skyTeamsUrl(href);
+ return sameId||'';
+}
+function normFotmobTeam(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/\b(fc|afc|women|womens|ladies)\b/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()}
+function fotmobPlayer(p){return {num:String(p?.shirtNumber??p?.shirt??''),name:String(p?.name||p?.fullName||'').trim()}}
+function parseFotmobLineup(payload,f){
+ const data=payload?.data||payload;const lineup=data?.content?.lineup;
+ if(!lineup?.homeTeam||!lineup?.awayTeam)throw Error('FotMob has not published line-ups for this fixture yet');
+ const general=data?.general||{};
+ const gh=normFotmobTeam(general?.homeTeam?.name||lineup.homeTeam.name),ga=normFotmobTeam(general?.awayTeam?.name||lineup.awayTeam.name);
+ const fh=normFotmobTeam(f.home),fa=normFotmobTeam(f.away);
+ const detailHomeId=String(general?.homeTeam?.id||lineup.homeTeam.id||''),detailAwayId=String(general?.awayTeam?.id||lineup.awayTeam.id||'');
+ if(f.homeId&&detailHomeId&&String(f.homeId)!==detailHomeId)throw Error('FotMob home-team ID does not match the selected fixture');
+ if(f.awayId&&detailAwayId&&String(f.awayId)!==detailAwayId)throw Error('FotMob away-team ID does not match the selected fixture');
+ if(!f.homeId&&fh&&gh && !(gh.includes(fh)||fh.includes(gh)) )throw Error(`FotMob match mismatch: expected ${f.home}, received ${general?.homeTeam?.name||lineup.homeTeam.name}`);
+ if(!f.awayId&&fa&&ga && !(ga.includes(fa)||fa.includes(ga)) )throw Error(`FotMob match mismatch: expected ${f.away}, received ${general?.awayTeam?.name||lineup.awayTeam.name}`);
+ const home=(lineup.homeTeam.starters||[]).map(fotmobPlayer).filter(p=>p.name);
+ const away=(lineup.awayTeam.starters||[]).map(fotmobPlayer).filter(p=>p.name);
+ const homeSubs=(lineup.homeTeam.subs||[]).map(fotmobPlayer).filter(p=>p.name);
+ const awaySubs=(lineup.awayTeam.subs||[]).map(fotmobPlayer).filter(p=>p.name);
+ if(home.length!==11||away.length!==11)throw Error(`Incomplete FotMob line-up: ${home.length}/${away.length} starters`);
+ return {home,away,homeSubs,awaySubs,sourceHome:f.home,sourceAway:f.away,sourceUrl:`https://www.fotmob.com/en-GB/matches/${f.fotmobId||''}`,source:'FotMob'};
+}
+async function getLineups(){
+ if(!current){toast('Select a fixture first.');return}
+ const matchId=String(current.fotmobId||String(current.id||'').replace(/^fotmob_/,''));
+ if(!/^\d+$/.test(matchId)){toast('This fixture has no FotMob match ID');return}
+ const btn=document.getElementById('getLineupsBtn');btn.textContent='Loading…';btn.disabled=true;
+ try{
+   if(!window.llBridge?.fetchFotmobMatchDetails)throw Error('FotMob match-details bridge is unavailable');
+   const response=await window.llBridge.fetchFotmobMatchDetails(matchId);
+   const parsed=parseFotmobLineup(response,current);
+   db.sheets[current.id]={...getSheet(current),...parsed};saveDB();renderLineups();
+   document.getElementById('loggerBanner').textContent=`Team sheets loaded — FotMob line-ups imported (${parsed.home.length} + ${parsed.away.length} starters).`;
+   toast('FotMob line-ups loaded');
+ }catch(e){
+   const detail=String(e?.message||e||'Unknown error');
+   document.getElementById('loggerBanner').textContent=`FotMob line-ups unavailable (${detail}). Use Team Sheets for a manual fallback.`;
+   toast('Line-ups unavailable — use Team Sheets');
+ }finally{btn.textContent='⟳ Get Line-ups';btn.disabled=false}
+}
+function parseLineupText(raw,f){
+ let text=String(raw||'');
+ if(/<html[\s>]/i.test(text)){
+   try{
+     const doc=new DOMParser().parseFromString(text,'text/html');
+     doc.querySelectorAll('img[alt]').forEach(img=>{
+       const alt=cleanText(img.getAttribute('alt')||'');
+       if(alt){const marker=doc.createTextNode(`\nImage: ${alt}\n`);img.replaceWith(marker);}
+     });
+     text=doc.body?.innerText||doc.body?.textContent||text;
+   }catch(e){}
+ }
+ text=text.replace(/\\n/g,'\n');
+ const lines=text.split(/\n+/).map(x=>cleanText(x.replace(/[*•]/g,' '))).filter(Boolean);
+ const norm=s=>cleanText(s).toLowerCase().replace(/[’']/g,'').replace(/\b(fc|afc|women|womens|ladies)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+ const token=s=>norm(s).split(' ').filter(Boolean);
+ const matchTeam=(a,b)=>{
+   const A=norm(a),B=norm(b); if(!A||!B)return false;
+   if(A===B||A.includes(B)||B.includes(A))return true;
+   const at=token(a),bt=token(b);return at.length>0&&bt.length>0&&(at.every(x=>bt.includes(x))||bt.every(x=>at.includes(x)));
+ };
+ const bad=/^(teams|substitutes|match officials|key|match stats|latest .* odds|summary|live reporting|manager|formation)$/i;
+ const isNum=s=>/^\d{1,3}$/.test(s);
+ const event=/^\d{1,3}(?:\+\d+)?(?:st|nd|rd|th)?\s*minute/i;
+ const start=lines.findIndex(x=>/^teams$/i.test(x));
+ if(start<0)return {home:[],away:[],homeSubs:[],awaySubs:[]};
+ const sections=[];let section=null;
+ for(let i=start+1;i<lines.length;i++){
+   const l=lines[i];
+   if(/^match officials$/i.test(l)||/^key$/i.test(l))break;
+   const isImage=/^image\s*:/i.test(l);
+   let label=l.replace(/^image\s*:\s*/i,'').trim();
+   if(isImage){
+     if(matchTeam(label,f.home)) section={side:'home',starters:[],subs:[],mode:'starters'};
+     else if(matchTeam(label,f.away)) section={side:'away',starters:[],subs:[],mode:'starters'};
+     else section=null;
+     if(section)sections.push(section);
+     continue;
+   }
+   // Sky often follows the image marker with a short display name (e.g. "Newcastle").
+   // That is a label, not a second team section, so keep the current section active.
+   if(!section)continue;
+   if(/^substitutes$/i.test(l)){section.mode='subs';continue;}
+   if(bad.test(l)||event.test(l))continue;
+   if(isNum(l)){
+     let j=i+1;
+     while(j<lines.length && event.test(lines[j]))j++;
+     const name=lines[j];
+     if(name && !isNum(name) && !bad.test(name) && !/^image\s*:/i.test(name) && name.length<=70){
+       section[section.mode==='subs'?'subs':'starters'].push({num:l,name:name.replace(/\s+\(c\)$/i,'').trim()});
+       i=j;
+     }
+   }
+ }
+ const h=sections.find(x=>x.side==='home'),a=sections.find(x=>x.side==='away');
+ return {home:(h?.starters||[]).slice(0,11),away:(a?.starters||[]).slice(0,11),homeSubs:h?.subs||[],awaySubs:a?.subs||[]};
+}
+function camerasForLog(){const x=selectedLog();return x?(x.cameras||[]):[]}
+function cameraPresets(){if(!current)return [];db.cameraPresets=db.cameraPresets||{};db.cameraPresets[current.id]=db.cameraPresets[current.id]||[];return db.cameraPresets[current.id]}
+function renderCameras(){const box=document.getElementById('cameraButtons');if(!box)return;const cams=camerasForLog();const custom=cameraPresets();const all=[...new Set([...Array.from({length:20},(_,i)=>String(i+1)),...custom,...cams])];box.innerHTML=all.map(n=>`<button class="cam ${cams.includes(n)?'active':''}" data-cam="${esc(n)}">${esc(n)}</button>`).join('')}
+function toggleCamera(c){const x=selectedLog();if(!x)return;const a=[...(x.cameras||[])];const i=a.indexOf(c);if(i>=0)a.splice(i,1);else a.push(c);updateActive({cameras:a})}
+function addCustomCamera(){const v=document.getElementById('customCamera').value.trim();if(!v||!current||!selectedLog())return;const p=cameraPresets();if(!p.includes(v)){p.push(v);saveDB()}toggleCamera(v);document.getElementById('customCamera').value=''}
+function saveLogMeta(){if(!selectedLog())return;updateActive({evs:document.getElementById('evsInput').value.trim()});toast('Log metadata saved')}
+function keywordsRender(){document.getElementById('keywords').innerHTML=KEYWORD_GROUPS.map(([title,items])=>`<section class="keyword-group"><h4>${esc(title)}</h4>${items.map(k=>`<button class="keyword ${k==='RED CARD'?'red':k==='YELLOW CARD'?'yellow':''}" data-key="${esc(k)}">${esc(k)}</button>`).join('')}</section>`).join('')}
+keywordsRender();
+function logs(){return current?(db.logs[current.id]||[]):[]}
+function selectedLog(){return logs().find(x=>x.id===activeEventId)||logs().slice(-1)[0]}
+function createPlayerEvent(name,team,num,side='',isSub=false){
+ if(!current)return;const e={id:'e'+Date.now()+Math.random().toString(36).slice(2,7),clip:'',time:nowTc(),player:num?`${num}. ${name}`:name,team,event:'',rating:'',note:'',cameras:[],evs:'',primaryPlayer:{name,num:String(num||''),team,side,isSub:!!isSub},secondaryPlayer:null};
+ db.logs[current.id]=[...logs(),e];activeEventId=e.id;saveDB();renderEvents();renderLineups();toast(`${name} · ${e.time}`);
+}
+function selectPlayerForLog(name,team,num,side,isSub){
+ const x=selectedLog();
+ // Only turn a second click into a substitution pair when the active row has no incident yet,
+ // both players are on the same team, and one is XI while the other is a substitute.
+ if(x&&x.id===activeEventId&&!x.event&&x.primaryPlayer&&!x.secondaryPlayer&&x.primaryPlayer.team===team&&x.primaryPlayer.side===side&&x.primaryPlayer.isSub!==isSub&&x.primaryPlayer.name!==name){
+   x.secondaryPlayer={name,num:String(num||''),team,side,isSub:!!isSub};saveDB();renderEvents();renderLineups();toast(`${x.primaryPlayer.name} + ${name} selected`);return;
+ }
+ createPlayerEvent(name,team,num,side,isSub);
+}
+function applySubstitution(){
+ const x=selectedLog();if(!x?.primaryPlayer||!x?.secondaryPlayer)return false;
+ const a=x.primaryPlayer,b=x.secondaryPlayer;if(a.team!==b.team||a.side!==b.side||a.isSub===b.isSub)return false;
+ const off=a.isSub?b:a,on=a.isSub?a:b;
+ const s=getSheet(current),starters=off.side==='home'?s.home:s.away,subs=off.side==='home'?s.homeSubs:s.awaySubs;
+ const oi=starters.findIndex(p=>p.name===off.name),ni=subs.findIndex(p=>p.name===on.name);if(oi<0||ni<0)return false;
+ const offPlayer=starters[oi],onPlayer=subs[ni];starters.splice(oi,1,onPlayer);subs.splice(ni,1,offPlayer);
+ x.player=`${off.num?off.num+'. ':''}${off.name} OFF / ${on.num?on.num+'. ':''}${on.name} ON`;x.substitution={off,on};
+ db.sheets[current.id]=s;saveDB();renderLineups();renderEvents();toast(`${off.name} OFF · ${on.name} ON`);return true;
+}
+function updateActive(patch){const arr=logs();const idx=arr.findIndex(x=>x.id===activeEventId);if(idx<0)return;arr[idx]={...arr[idx],...patch};db.logs[current.id]=arr;saveDB();renderEvents()}
+function renderEvents(){
+ const q=document.getElementById('eventSearch').value.toLowerCase();let arr=logs().filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+ const body=document.getElementById('eventBody');body.innerHTML=arr.map(x=>`<tr class="${x.id===activeEventId?'active':''}" data-row="${x.id}">
+ <td><input value="${esc(x.clip)}" data-field="clip"></td><td>${esc(x.time)}</td><td>${esc(x.player)}</td><td>${esc(x.team)}</td><td><b>${esc(x.event||'—')}</b></td><td>${(x.cameras||[]).map(c=>`<span style="display:inline-block;border:1px solid #2d5b83;border-radius:4px;padding:2px 4px;margin:1px;font-size:7px">${esc(c)}</span>`).join('')||'—'}</td><td><input value="${esc(x.evs||'')}" placeholder="EVS" data-field="evs"></td><td>${x.rating?'★'.repeat(+x.rating):'—'}</td><td><input value="${esc(x.note)}" placeholder="Type a note..." data-field="note"></td><td><button class="btn edit-event" data-edit-event="${esc(x.id)}" title="Edit this log entry">Edit</button><button class="xbtn" data-delete="${x.id}">×</button></td></tr>`).join('');
+ if(!arr.length)body.innerHTML='<tr><td colspan="10" style="text-align:center;color:#6f7e8b;padding:30px">No events logged yet. Click a player to start.</td></tr>';
+ document.getElementById('eventCount').textContent=logs().length;renderCameras();const sl=selectedLog();document.querySelectorAll('.keyword').forEach(b=>b.classList.toggle('active',b.dataset.key===sl?.event));document.getElementById('evsInput').value=sl?.evs||'';document.getElementById('homeCount').textContent=`${current?.home||'Home'} ${logs().filter(x=>x.team===current?.home).length}`;document.getElementById('awayCount').textContent=`${current?.away||'Away'} ${logs().filter(x=>x.team===current?.away).length}`;
+}
+// Editing is independent of live capture: no new event, new timecode or lineup swap.
+let eventEdit=null;
+const editEl=id=>document.getElementById('editEvent'+id);
+function editRoster(){
+ if(!current)return [];const s=getSheet(current);
+ return [['home',current.home,s.home,false],['home',current.home,s.homeSubs,true],['away',current.away,s.away,false],['away',current.away,s.awaySubs,true]].flatMap(([side,team,players,isSub])=>(players||[]).map(p=>({name:p.name,num:String(p.num||''),team,side,isSub,label:p.num?`${p.num}. ${p.name}`:p.name})));
+}
+function openEventEdit(id){
+ const x=logs().find(v=>v.id===id);if(!x)return;
+ eventEdit={id,matchId:current.id};
+ const roster=editRoster();editEl('Players').innerHTML=roster.map(p=>`<option value="${esc(p.label)}" label="${esc(p.team)}"></option>`).join('');
+ const teams=[...new Set([current.home,current.away,x.team||''])];editEl('Team').innerHTML=teams.map(t=>`<option value="${esc(t)}">${esc(t||'No team')}</option>`).join('');
+ const known=KEYWORDS.includes(x.event)||!x.event;editEl('Incident').innerHTML='<option value="">No incident</option>'+KEYWORD_GROUPS.map(([group,items])=>`<optgroup label="${esc(group)}">${items.map(k=>`<option>${esc(k)}</option>`).join('')}</optgroup>`).join('')+(known?'':`<option>${esc(x.event)}</option>`);
+ for(const [field,value] of Object.entries({Player:x.player,Team:x.team,Time:x.time,Incident:x.event,Clip:x.clip,Evs:x.evs,Cameras:(x.cameras||[]).join(', '),Rating:x.rating,Note:x.note}))editEl(field).value=value??'';
+ editEl('Error').textContent='';editEl('Modal').classList.add('open');editEl('Player').focus();
+}
+function closeEventEdit(){eventEdit=null;editEl('Modal').classList.remove('open')}
+editEl('Player').addEventListener('change',()=>{const matches=editRoster().filter(p=>p.label===editEl('Player').value.trim());if(matches.length===1)editEl('Team').value=matches[0].team});
+function saveEventEdit(e){
+ e.preventDefault();if(!eventEdit||current?.id!==eventEdit.matchId)return closeEventEdit();
+ const x=logs().find(v=>v.id===eventEdit.id);if(!x)return closeEventEdit();
+ const player=editEl('Player').value.trim(),team=editEl('Team').value,time=editEl('Time').value.trim(),event=editEl('Incident').value;
+ if(!player){editEl('Error').textContent='Enter a player or subject.';return;}
+ if(!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d:(?:[01]\d|2[0-4])$/.test(time)){editEl('Error').textContent='Use HH:MM:SS:FF, with frames from 00 to 24 (25 fps).';return;}
+ const subjectChanged=player!==x.player||team!==x.team;
+ const patch={player,team,time,event,clip:editEl('Clip').value,evs:editEl('Evs').value,note:editEl('Note').value,rating:editEl('Rating').value,cameras:[...new Set(editEl('Cameras').value.split(',').map(c=>c.trim()).filter(Boolean))]};
+ if(subjectChanged){const match=editRoster().find(p=>p.label===player&&p.team===team);patch.primaryPlayer=match?{name:match.name,num:match.num,team,side:match.side,isSub:match.isSub}:null;patch.secondaryPlayer=null;patch.substitution=null;}
+ else if(event!==x.event){patch.secondaryPlayer=null;patch.substitution=null;}
+ Object.assign(x,patch);saveDB();closeEventEdit();renderEvents();renderLineups();toast('Log updated');
+}
+editEl('Form').addEventListener('submit',saveEventEdit);
+document.getElementById('cancelEventEdit').onclick=closeEventEdit;
+editEl('Modal').querySelector('.close').onclick=closeEventEdit;
+
+function rate(n){if(!selectedLog())return;updateActive({rating:String(n)})}
+function deleteEvent(id){db.logs[current.id]=logs().filter(x=>x.id!==id);if(activeEventId===id)activeEventId=null;saveDB();renderEvents()}
+function clearLog(){if(!current||!confirm('Clear every log for this match?'))return;db.logs[current.id]=[];activeEventId=null;saveDB();renderEvents();toast('Log cleared')}
+
+function exportCSV(){if(!current)return;const rows=[['Clip number','Time code','Player','Team','Event','Cameras','EVS','Rating','Notes'],...logs().map(x=>[x.clip,x.time,x.player,x.team,x.event,(x.cameras||[]).join(' '),x.evs||'',x.rating,x.note])];const csv=rows.map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${current.home} v ${current.away} - log.csv`;a.click()}
+
+function renderReports(){
+ const all=Object.entries(db.logs).flatMap(([id,arr])=>arr.map(x=>({...x,matchId:id})));let arr=all;
+ const search=document.getElementById('reportGlobalSearch').value.toLowerCase();if(search)arr=arr.filter(x=>JSON.stringify(x).toLowerCase().includes(search));
+ const p=document.getElementById('rPlayer').value,t=document.getElementById('rTeam').value,e=document.getElementById('rEvent').value,r=document.getElementById('rRating').value;
+ if(p!=='Any player')arr=arr.filter(x=>x.player===p);if(t!=='Any team')arr=arr.filter(x=>x.team===t);if(e!=='Any event')arr=arr.filter(x=>x.event===e);if(r!=='Any')arr=arr.filter(x=>x.rating===r);
+ const matches=Object.keys(db.logs).length,players=new Set(arr.map(x=>x.player)).size,three=arr.filter(x=>x.rating==='3').length;
+ const counts={};arr.forEach(x=>counts[x.event||'—']=(counts[x.event||'—']||0)+1);const common=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
+ document.getElementById('reportSummary').innerHTML=`<div class="stat"><div class="n">${arr.length}</div><div class="l">Events</div></div><div class="stat"><div class="n">${players}</div><div class="l">Players</div></div><div class="stat"><div class="n" style="color:#f3c844">${three}</div><div class="l">Three star</div></div><div class="stat"><div class="n">—</div><div class="l">Avg rating</div></div><div class="stat"><div class="n" style="font-size:15px;color:#fff">${esc(common)}</div><div class="l">Most common</div></div>`;
+ const body=document.getElementById('reportBody');body.innerHTML=arr.map(x=>`<tr><td>${esc(x.clip||'—')}</td><td>${esc(x.time)}</td><td>${esc(x.player)}</td><td>${esc(x.team)}</td><td>${esc(x.event||'—')}</td><td>${x.rating?'★'.repeat(+x.rating):'—'}</td><td>${esc(x.note||'—')}</td></tr>`).join('')||'<tr><td colspan="7" style="padding:25px;color:#71808d">No matching logs.</td></tr>';
+ const playersList=[...new Set(all.map(x=>x.player))].sort(),teams=[...new Set(all.map(x=>x.team))].sort(),events=[...new Set(all.map(x=>x.event).filter(Boolean))].sort();
+ fillSelect('rPlayer','Any player',playersList,p);fillSelect('rTeam','Any team',teams,t);fillSelect('rEvent','Any event',events,e);
+ document.getElementById('reportMatchSub').textContent=current?`${current.home} v ${current.away} · ${current.comp} · ${current.date}`:`${matches} saved matches`;
+}
+function fillSelect(id,first,arr,keep){const s=document.getElementById(id),old=keep||s.value;s.innerHTML=`<option>${first}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');if(arr.includes(old))s.value=old}
+
+function openTeamModal(){if(!current)return;const s=getSheet(current);document.getElementById('homeSheet').value=sheetText(s.home);document.getElementById('awaySheet').value=sheetText(s.away);document.getElementById('homeSubs').value=sheetText(s.homeSubs);document.getElementById('awaySubs').value=sheetText(s.awaySubs);document.getElementById('teamModal').classList.add('open')}
+function saveSheets(){if(!current)return;db.sheets[current.id]={home:parseSheet(document.getElementById('homeSheet').value),away:parseSheet(document.getElementById('awaySheet').value),homeSubs:parseSheet(document.getElementById('homeSubs').value),awaySubs:parseSheet(document.getElementById('awaySubs').value)};saveDB();renderLineups();document.getElementById('loggerBanner').textContent='Team sheets loaded — manual sheets saved for this match.';document.getElementById('teamModal').classList.remove('open');toast('Team sheets saved')}
+
+function manualMatch(){document.getElementById('mDate').value=today();document.getElementById('manualModal').classList.add('open')}
+function createManual(){const f={id:'manual_'+Date.now(),comp:document.getElementById('mComp').value.trim()||'Premier League',date:document.getElementById('mDate').value||today(),home:document.getElementById('mHome').value.trim(),away:document.getElementById('mAway').value.trim(),time:document.getElementById('mKick').value.trim()||'TBC',href:document.getElementById('mHref').value.trim()};if(!f.home||!f.away){toast('Enter both teams');return}db.manual.push(f);saveDB();document.getElementById('manualModal').classList.remove('open');fixtures.push(f);openFixture(f)}
+
+function renderInterviewHome(){document.getElementById('intMatch').textContent=current?`${current.home} v ${current.away}`:'Select a match in Logger first';renderInterviewList();renderIntLog()}
+function addInterview(){document.getElementById('intComp').innerHTML=COMPETITIONS.map(c=>`<option>${esc(c)}</option>`).join('');document.getElementById('intMatchSelect').innerHTML=fixtures.map(f=>`<option value="${esc(f.id)}">${esc(f.time)} ${esc(f.home)} v ${esc(f.away)}</option>`).join('');document.getElementById('interviewModal').classList.add('open')}
+function interviewKey(){return current?current.id:'none'}
+function intArr(){const k=interviewKey();db.interviews[k]=db.interviews[k]||[];return db.interviews[k]}
+function renderInterviewList(){const arr=intArr();document.getElementById('intList').innerHTML=arr.map((x,i)=>`<div class="interview-item ${i===0?'active':''}"><b>${esc(x.speaker)}</b><div style="color:#71808e;margin-top:3px">${x.entries?.length||0} entries · ${fmtDur(x.duration||0)}</div></div>`).join('')||'<div style="padding:15px;color:#71808e;font-size:9px">No interviews yet.</div>'}
+function createInterview(){const f=fixtures.find(x=>x.id===document.getElementById('intMatchSelect').value)||current;if(f)current=f;const speaker=document.getElementById('intSpeakerInput').value.trim()||'Unknown';const k=interviewKey();db.interviews[k]=[{speaker,entries:[],duration:0,topics:[],running:false},...intArr()];saveDB();document.getElementById('interviewModal').classList.remove('open');renderInterviewList();renderIntLog();startInterview()}
+function startInterview(){const arr=intArr();if(!arr.length){toast('Add an interview first');return}interviewState={running:true,started:Date.now(),lastMark:Date.now(),index:0};arr[0].running=true;document.getElementById('intSpeaker').textContent=arr[0].speaker;saveDB();renderIntLog()}
+function markInterview(){if(!interviewState)return;const arr=intArr(),iv=arr[0],now=Date.now();iv.entries.push({tod:nowTc(),dur:Math.floor((now-interviewState.lastMark)/1000),speaker:iv.speaker,topic:'',rating:'',quote:''});interviewState.lastMark=now;saveDB();renderIntLog()}
+function endInterview(){if(!interviewState)return;const arr=intArr();if(arr[0]){arr[0].duration=Math.floor((Date.now()-interviewState.started)/1000);arr[0].running=false}interviewState=null;saveDB();renderIntLog()}
+function renderIntLog(){const arr=intArr(),iv=arr[0];if(iv){document.getElementById('intSpeaker').textContent=iv.speaker;document.getElementById('intCount').textContent=iv.entries.length;document.getElementById('intFooterDur').textContent=fmtDur(iv.duration||0)}document.getElementById('intBody').innerHTML=(iv?.entries||[]).map((x,i)=>`<tr><td><input placeholder="—"></td><td>${esc(x.tod)}</td><td>${fmtDur(x.dur||0)}</td><td>${esc(x.speaker)}</td><td>${esc(x.topic||'—')}</td><td>${x.rating?'★'.repeat(+x.rating):'—'}</td><td><input value="${esc(x.quote||'')}" placeholder="Type what was said..." data-intquote="${i}"></td><td><button class="xbtn" data-intdel="${i}">×</button></td></tr>`).join('')||'<tr><td colspan="8" style="padding:30px;text-align:center;color:#71808d">No interview entries yet.</td></tr>'}
+document.getElementById('topics').innerHTML=TOPICS.map(x=>`<button class="topic" data-topic="${esc(x)}">▢ ${esc(x)}</button>`).join('');
+
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('.nav button');if(nav){showView(nav.dataset.view);return}
+ const f=e.target.closest('[data-fixture]');if(f){const x=fixtures.find(z=>z.id===f.dataset.fixture);if(x)openFixture(x);return}
+ const p=e.target.closest('[data-player]');if(p){selectPlayerForLog(p.dataset.name,p.dataset.team,(p.dataset.player.split('|')[1]||''),p.dataset.side,p.dataset.sub==='1');return}
+ const cam=e.target.closest('[data-cam]');if(cam){toggleCamera(cam.dataset.cam);return}
+ const k=e.target.closest('[data-key]');if(k){if(!selectedLog())return;if(k.dataset.key==='SUBSTITUTION'){const x=selectedLog();if(!x?.secondaryPlayer){toast('Select one XI player and one substitute from the same team');return}if(!applySubstitution()){toast('Invalid substitution pair');return}updateActive({event:'SUBSTITUTION'});}else updateActive({event:k.dataset.key});document.querySelectorAll('.keyword').forEach(b=>b.classList.toggle('active',b===k));return}
+ const r=e.target.closest('[data-rate]');if(r){rate(+r.dataset.rate);return}
+ const edit=e.target.closest('[data-edit-event]');if(edit){openEventEdit(edit.dataset.editEvent);return}
+ const d=e.target.closest('[data-delete]');if(d){deleteEvent(d.dataset.delete);return}
+ const t=e.target.closest('[data-topic]');if(t){t.classList.toggle('active');const iv=intArr()[0];if(iv){iv.topics=iv.topics||[];if(iv.topics.includes(t.dataset.topic))iv.topics=iv.topics.filter(x=>x!==t.dataset.topic);else iv.topics.push(t.dataset.topic);saveDB()}return}
+ const id=e.target.closest('[data-intdel]');if(id){const iv=intArr()[0];iv.entries.splice(+id.dataset.intdel,1);saveDB();renderIntLog();return}
+ const tab=e.target.closest('[data-matchtab]');if(tab){currentTab=tab.dataset.matchtab;document.querySelectorAll('[data-matchtab]').forEach(b=>b.classList.toggle('active',b===tab));document.getElementById('fixturesTab').style.display=currentTab==='fixtures'?'block':'none';document.getElementById('savedTab').style.display=currentTab==='saved'?'block':'none';if(currentTab==='saved')renderSaved();return}
+ if(e.target.closest('.close'))e.target.closest('.modal').classList.remove('open');
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='teamSearch'||e.target.id==='compFilter')renderFixtures();
+ if(e.target.id==='playerSearch')renderLineups();
+ if(e.target.id==='eventSearch')renderEvents();
+ if(e.target.dataset.field){const id=e.target.closest('tr')?.dataset.row;const x=logs().find(v=>v.id===id);if(x){x[e.target.dataset.field]=e.target.value;saveDB()}}
+ if(e.target.id==='reportGlobalSearch'||['rPlayer','rTeam','rEvent','rRating'].includes(e.target.id))renderReports();
+ if(e.target.dataset.intquote){const iv=intArr()[0];if(iv?.entries[+e.target.dataset.intquote]){iv.entries[+e.target.dataset.intquote].quote=e.target.value;saveDB()}}
+});
+document.addEventListener('keydown',e=>{if(editEl('Modal').classList.contains('open')){if(e.key==='Escape')closeEventEdit();return}if(['1','2','3'].includes(e.key)&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA')rate(+e.key);if(e.code==='Space'&&document.getElementById('interviewsView').classList.contains('active')){e.preventDefault();markInterview()}});
+
+function renderSaved(){const arr=Object.entries(db.logs).map(([id,a])=>{const f=fixtures.find(x=>x.id===id)||db.manual.find(x=>x.id===id);return {f,a}}).filter(x=>x.a.length);document.getElementById('savedTab').innerHTML=arr.map(x=>`<button class="fixture" data-fixture="${esc(x.f?.id||'')}"><div><b>${x.a.length}</b><div class="fdate">logs</div></div><div>${esc(x.f?.comp||'')}</div><div class="teams">${esc(x.f?.home||'Unknown')} <span>v</span> ${esc(x.f?.away||'Unknown')}</div></button>`).join('')||'<div class="card" style="padding:15px;color:#71808d">No saved logs yet.</div>'}
+
+document.getElementById('dateInput').value=today();
+document.getElementById('dateInput').addEventListener('change',refreshFixtures);
+document.getElementById('todayBtn').onclick=()=>{document.getElementById('dateInput').value=today();refreshFixtures()};
+document.getElementById('refreshBtn').onclick=()=>refreshFixtures();
+document.getElementById('manualBtn').onclick=manualMatch;document.getElementById('newMatchBtn').onclick=manualMatch;
+document.getElementById('getLineupsBtn').onclick=getLineups;document.getElementById('teamSheetsBtn').onclick=openTeamModal;document.getElementById('editTeamsBtn').onclick=openTeamModal;document.getElementById('saveSheets').onclick=saveSheets;
+document.getElementById('clearLogBtn').onclick=clearLog;document.getElementById('exportBtn').onclick=exportCSV;document.getElementById('addCamera').onclick=addCustomCamera;document.getElementById('saveLogMeta').onclick=saveLogMeta;
+document.getElementById('createManual').onclick=createManual;
+document.getElementById('testSky').onclick=async()=>{document.getElementById('testResult').textContent='Testing FotMob daily matches feed…';try{const x=await loadFotmobFixtures(today());document.getElementById('testResult').textContent=`FotMob feed OK — ${x.rows.length} supported fixtures found.`}catch(e){document.getElementById('testResult').textContent=`FotMob test failed: ${e.message||e}`}};
+document.getElementById('wipeData').onclick=()=>{if(confirm('Delete all saved logger data from this browser?')){localStorage.removeItem(STORE);location.reload()}};
+document.getElementById('addInterview').onclick=addInterview;document.getElementById('createInterview').onclick=createInterview;document.getElementById('startInterview').onclick=startInterview;document.getElementById('markInterview').onclick=markInterview;document.getElementById('endInterview').onclick=endInterview;document.getElementById('intBack').onclick=()=>showView('matches');document.getElementById('clearInt').onclick=()=>{if(confirm('Clear interview log?')){db.interviews[interviewKey()]=[];saveDB();renderIntLog()}};
+document.getElementById('darkSwitch').onclick=e=>e.currentTarget.classList.toggle('on');
+document.querySelectorAll('.close').forEach(x=>x.addEventListener('click',()=>x.closest('.modal').classList.remove('open')));
+refreshFixtures();renderReports();renderInterviewHome();
+</script>
+</body>
+</html>
