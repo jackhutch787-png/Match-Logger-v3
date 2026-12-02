@@ -18,55 +18,37 @@ let skyWindow = null;
 let skyLoadPromise = null;
 const SKY_ORIGIN_RE=/^https:\/\/(?:www\.)?skysports\.com\//i;
 
-const FOTMOB_MATCHES_URL='https://www.fotmob.com/api/data/matches';
-const FOTMOB_MATCH_DETAILS_URL='https://www.fotmob.com/api/data/matchDetails';
-async function fetchFotmobMatches(date){
+const ESPN_BASE='https://site.api.espn.com/apis/site/v2/sports/soccer';
+const ESPN_CODES=['eng.1','eng.2','eng.3','eng.4','eng.w.1','eng.trophy','eng.league_cup','uefa.europa','uefa.europa.conf','sco.1'];
+async function fetchESPN(url){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),18000);
+  try{
+    const response=await fetch(url,{signal:controller.signal,headers:{accept:'application/json'}});
+    if(!response.ok)throw Error(`ESPN returned HTTP ${response.status}`);
+    return await response.json();
+  }finally{clearTimeout(timeout)}
+}
+async function fetchESPNFixtures(date){
   const d=String(date||'').replace(/-/g,'');
-  if(!/^\d{8}$/.test(d)) throw new Error('FotMob date must be YYYY-MM-DD or YYYYMMDD');
-  const url=`${FOTMOB_MATCHES_URL}?date=${encodeURIComponent(d)}&timezone=Europe%2FLondon&ccode3=GBR`;
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),20000);
-  try{
-    const response=await fetch(url,{
-      signal:controller.signal,
-      headers:{
-        'accept':'application/json,text/plain,*/*',
-        'accept-language':'en-GB,en;q=0.9',
-        'referer':'https://www.fotmob.com/en-GB',
-        'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/138 Safari/537.36'
-      }
-    });
-    if(!response.ok) throw new Error(`FotMob returned HTTP ${response.status}`);
-    const data=await response.json();
-    if(!data || !Array.isArray(data.leagues)) throw new Error('FotMob returned an unexpected matches payload');
-    return {ok:true,url,date:d,data};
-  } finally { clearTimeout(timeout); }
+  if(!/^\d{8}$/.test(d))throw Error('Date must be YYYY-MM-DD or YYYYMMDD');
+  const results=[];let cursor=0;
+  async function worker(){while(cursor<ESPN_CODES.length){
+    const code=ESPN_CODES[cursor++];
+    try{
+      const data=await fetchESPN(`${ESPN_BASE}/${code}/scoreboard?dates=${d}`);
+      if(!Array.isArray(data?.events))throw Error('Unexpected scoreboard payload');
+      results.push({code,events:data.events});
+    }catch(e){results.push({code,error:String(e?.message||e)})}
+  }}
+  await Promise.all(Array.from({length:3},worker));
+  return {results};
 }
-
-
-async function fetchFotmobMatchDetails(matchId){
-  const id=String(matchId||'').trim();
-  if(!/^\d+$/.test(id)) throw new Error('A valid FotMob match ID is required');
-  const url=`${FOTMOB_MATCH_DETAILS_URL}?matchId=${encodeURIComponent(id)}`;
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),20000);
-  try{
-    const response=await fetch(url,{
-      signal:controller.signal,
-      headers:{
-        'accept':'application/json,text/plain,*/*',
-        'accept-language':'en-GB,en;q=0.9',
-        'referer':'https://www.fotmob.com/en-GB',
-        'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/138 Safari/537.36'
-      }
-    });
-    if(!response.ok) throw new Error(`FotMob match details returned HTTP ${response.status}`);
-    const data=await response.json();
-    if(!data?.general || !data?.content) throw new Error('FotMob returned an unexpected match-details payload');
-    return {ok:true,url,matchId:id,data};
-  } finally { clearTimeout(timeout); }
+async function fetchESPNMatchDetails(code,matchId){
+  if(!ESPN_CODES.includes(code))throw Error('Unsupported ESPN competition');
+  const id=String(matchId||'');if(!/^\d+$/.test(id))throw Error('Invalid ESPN match ID');
+  return {data:await fetchESPN(`${ESPN_BASE}/${code}/summary?event=${id}`)};
 }
-
 
 function createWindow(){
   const win = new BrowserWindow({
@@ -185,8 +167,8 @@ async function resolveSkyFixture(fixture){
   return {ok:false,href:'',text:'',sourceUrl:''};
 }
 
-ipcMain.handle('fotmob-matches', async (_event, date) => fetchFotmobMatches(date));
-ipcMain.handle('fotmob-match-details', async (_event, matchId) => fetchFotmobMatchDetails(matchId));
+ipcMain.handle('espn-fixtures', async (_event, date) => fetchESPNFixtures(date));
+ipcMain.handle('espn-match-details', async (_event, code, matchId) => fetchESPNMatchDetails(code,matchId));
 ipcMain.handle('http-fetch', async (_event, url) => loadSkyRendered(url));
 ipcMain.handle('sky-resolve-fixture', async (_event, fixture) => resolveSkyFixture(fixture));
 

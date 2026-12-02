@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JH Match Logger v2.6 — FotMob</title>
+<title>JH Match Logger v2.7 — ESPN</title>
 <style>
 :root{
  --bg:#081019;--panel:#101a25;--panel2:#14202c;--panel3:#182735;--line:#223140;
@@ -105,15 +105,15 @@ input,select,textarea{background:var(--input);color:var(--text);border:1px solid
  <div class="sidebar-bottom">
   <div class="switchrow">◐ Dark Mode <span class="switch on" id="darkSwitch"></span></div>
   <div class="save-status"><span class="save-dot"></span><span id="saveStatus">Saved —</span></div>
-  <div class="app-version">v2.6.0</div>
+  <div class="app-version">v2.7.0</div>
  </div>
 </aside>
 <main class="main">
- <div class="top"><div class="top-spacer"></div><div class="top-status" id="globalStatus">Sky Sports data · ready</div></div>
+ <div class="top"><div class="top-spacer"></div><div class="top-status" id="globalStatus">ESPN data · ready</div></div>
  <div class="content">
 
   <section id="matchesView" class="view active">
-   <div class="page-head"><div><h1>Matches</h1><div class="sub" id="fixtureCount">FotMob parser test · 9 competitions</div></div><div class="page-actions"><button class="btn" id="refreshBtn">Refresh fixtures</button><button class="btn blue" id="manualBtn">Manual match</button></div></div>
+   <div class="page-head"><div><h1>Matches</h1><div class="sub" id="fixtureCount">ESPN · 10 competitions</div></div><div class="page-actions"><button class="btn" id="refreshBtn">Refresh fixtures</button><button class="btn blue" id="manualBtn">Manual match</button></div></div>
    <div class="tabs"><button class="active" data-matchtab="fixtures">Fixtures</button><button data-matchtab="saved">Saved logs</button></div>
    <div id="fixturesTab">
     <div class="filters"><select id="compFilter"><option value="ALL">All supported competitions</option></select><input id="teamSearch" placeholder="Search team..."><button class="btn" id="todayBtn">Today</button><input id="dateInput" type="date"></div>
@@ -178,10 +178,10 @@ input,select,textarea{background:var(--input);color:var(--text);border:1px solid
   </section>
 
   <section id="settingsView" class="view">
-   <div class="page-head"><div><h1>Settings</h1><div class="sub">Logger preferences and Sky Sports data connection</div></div></div>
+   <div class="page-head"><div><h1>Settings</h1><div class="sub">Logger preferences and ESPN data connection</div></div></div>
    <div class="settings-grid">
-    <div class="card setting"><h3>Data source</h3><p>This build uses Sky Sports' football Scores & Fixtures pages as the primary source. Match links point back to Sky Sports match centres for line-up retrieval when available.</p><div class="setting-row"><span>Fixture source</span><b>Sky Sports</b></div><div class="setting-row"><span>Local saving</span><b>On</b></div></div>
-    <div class="card setting"><h3>Connection</h3><p>Parser-test build: fixtures are loaded from FotMob and hard-filtered to the nine supported competitions. Each fixture stores its FotMob match ID for the next line-up integration step. Successful results are cached by date.</p><button class="btn" id="testSky">Test FotMob connection</button><div id="testResult" class="sub" style="margin-top:8px">Not tested.</div></div>
+    <div class="card setting"><h3>Data source</h3><p>This build uses ESPN's public-facing fixture and match summary endpoints. No API key is required; access and coverage may change.</p><div class="setting-row"><span>Fixture source</span><b>ESPN</b></div><div class="setting-row"><span>Local saving</span><b>On</b></div></div>
+    <div class="card setting"><h3>Connection</h3><p>Fixtures are loaded one date at a time for ten supported competitions. Get Line-ups retrieves the selected ESPN match. Successful fixture results are cached by date and competition.</p><button class="btn" id="testSky">Test ESPN connection</button><div id="testResult" class="sub" style="margin-top:8px">Not tested.</div></div>
     <div class="card setting"><h3>Logging behaviour</h3><div class="setting-row"><span>Player click creates event instantly</span><span class="switch on"></span></div><div class="setting-row"><span>Timestamp is captured on click</span><span class="switch on"></span></div><div class="setting-row"><span>Time code format</span><b>HH:MM:SS:FF</b></div></div>
     <div class="card setting"><h3>Storage</h3><p>Logs and manually entered team sheets stay in this browser on this device.</p><button class="btn danger" id="wipeData">Clear all saved logger data</button></div>
    </div>
@@ -193,7 +193,7 @@ input,select,textarea{background:var(--input);color:var(--text);border:1px solid
 
 <div class="modal" id="manualModal"><div class="modalbox"><div class="modal-head"><h3>New match</h3><button class="btn small close">Close</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="mComp" placeholder="Competition"><input id="mDate" type="date"><input id="mHome" placeholder="Home team"><input id="mAway" placeholder="Away team"><input id="mKick" placeholder="Kick-off e.g. 19:45"><input id="mHref" placeholder="Match URL (optional)"></div><div class="modal-actions"><button class="btn blue" id="createManual">Create match</button></div></div></div>
 
-<div class="modal" id="teamModal"><div class="modalbox"><div class="modal-head"><h3>Team Sheets</h3><button class="btn small close">Close</button></div><div class="team-edit-grid"><div class="team-edit"><div class="label">Home starters (one per line: number name)</div><textarea id="homeSheet"></textarea><div class="label" style="margin-top:8px">Home substitutes</div><textarea id="homeSubs"></textarea></div><div class="team-edit"><div class="label">Away starters (one per line: number name)</div><textarea id="awaySheet"></textarea><div class="label" style="margin-top:8px">Away substitutes</div><textarea id="awaySubs"></textarea></div></div><div class="modal-actions"><button class="btn blue" id="saveSheets">Save team sheets</button></div></div></div>
+<div class="modal" id="teamModal"><div class="modalbox"><div class="modal-head"><h3>Team Sheets</h3><button class="btn small close">Close</button></div><div class="team-edit-grid"><div class="team-edit"><div class="label">Home starters (one per line: number name)</div><textarea id="homeSheet"></textarea><div class="label" style="margin-top:8px">Home substitutes</div><textarea id="homeSubs"></textarea><div class="label" style="margin-top:8px">Home manager (optional)</div><input id="homeManager" style="width:100%" placeholder="Manager name"></div><div class="team-edit"><div class="label">Away starters (one per line: number name)</div><textarea id="awaySheet"></textarea><div class="label" style="margin-top:8px">Away substitutes</div><textarea id="awaySubs"></textarea><div class="label" style="margin-top:8px">Away manager (optional)</div><input id="awayManager" style="width:100%" placeholder="Manager name"></div></div><div class="modal-actions"><button class="btn blue" id="saveSheets">Save team sheets</button></div></div></div>
 
 <div class="modal" id="interviewModal"><div class="modalbox" style="width:min(600px,92vw)"><div class="modal-head"><h3>New Interview</h3><button class="btn small close">Close</button></div><div class="label">Competition</div><select id="intComp" style="width:100%;margin:5px 0 9px"></select><div class="label">Match</div><select id="intMatchSelect" style="width:100%;margin:5px 0 9px"></select><div class="label">Speaker</div><input id="intSpeakerInput" placeholder="e.g. Cole Palmer" style="width:100%;margin:5px 0"><div class="modal-actions"><button class="btn blue" id="createInterview">Start</button></div></div></div>
 
@@ -211,28 +211,11 @@ input,select,textarea{background:var(--input);color:var(--text);border:1px solid
 
 <script>
 const STORE='LLMatchLoggerFotMobParserV23'; // Preserve existing v2.5 logs and team sheets.
-const COMPETITIONS=['Premier League','Championship','League One','League Two','WSL','EFL Trophy','Carabao Cup','UEFA Europa League','UEFA Europa Conference League'];
-const FOTMOB_COMPETITION_ALIASES={
- 'premier league':'Premier League',
- 'championship':'Championship',
- 'league one':'League One',
- 'efl league one':'League One',
- 'league two':'League Two',
- 'efl league two':'League Two',
- "women's super league":'WSL',
- 'womens super league':'WSL',
- 'wsl':'WSL',
- 'efl trophy':'EFL Trophy',
- 'football league trophy':'EFL Trophy',
- 'vertu trophy':'EFL Trophy',
- 'carabao cup':'Carabao Cup',
- 'efl cup':'Carabao Cup',
- 'league cup':'Carabao Cup',
- 'europa league':'UEFA Europa League',
- 'uefa europa league':'UEFA Europa League',
- 'conference league':'UEFA Europa Conference League',
- 'uefa conference league':'UEFA Europa Conference League',
- 'uefa europa conference league':'UEFA Europa Conference League'
+const COMPETITIONS=['Premier League','Championship','League One','League Two','WSL','EFL Trophy','Carabao Cup','UEFA Europa League','UEFA Europa Conference League','SPFL'];
+const ESPN_COMPETITIONS={
+ 'eng.1':'Premier League','eng.2':'Championship','eng.3':'League One','eng.4':'League Two',
+ 'eng.w.1':'WSL','eng.trophy':'EFL Trophy','eng.league_cup':'Carabao Cup',
+ 'uefa.europa':'UEFA Europa League','uefa.europa.conf':'UEFA Europa Conference League','sco.1':'SPFL'
 };
 const COMP_ALIASES={
  'Premier League':'premier league',
@@ -256,12 +239,12 @@ const KEYWORDS=KEYWORD_GROUPS.flatMap(([,items])=>items);
 const TOPICS=['TEAM NEWS','INJURY','TRANSFER','CONTRACT','PERFORMANCE','TACTICS','REFEREE / VAR','PRAISE','CRITICISM','EMOTIONAL','CONTROVERSY','FUTURE / NEXT GAME','FANS','OWNERSHIP','INDIVIDUAL PLAYER','QUOTE OF THE DAY'];
 
 let db=loadDB(), fixtures=[], current=null, activeEventId=null, currentTab='fixtures', interviewState=null, fixtureSourceState='';
-function emptyDB(){return {logs:{},sheets:{},manual:[],interviews:{},settings:{},cameraPresets:{},fixtureCache:{}}}
+function emptyDB(){return {logs:{},sheets:{},manual:[],interviews:{},settings:{},cameraPresets:{},fixtureCache:{},espnFixtureCache:{},savedFixtures:{}}}
 function loadDB(){try{const x=JSON.parse(localStorage.getItem(STORE));return x?{...emptyDB(),...x,fixtureCache:x.fixtureCache||{}}:emptyDB()}catch(e){return emptyDB()}}
 function saveDB(){localStorage.setItem(STORE,JSON.stringify(db));document.getElementById('saveStatus').textContent='Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});}
 
 function nowTc(){const d=new Date();const ff=Math.floor(d.getMilliseconds()/40);return [d.getHours(),d.getMinutes(),d.getSeconds(),ff].map(n=>String(n).padStart(2,'0')).join(':')}
-function tick(){document.getElementById('globalTc').textContent=nowTc();document.getElementById('globalStatus').textContent=fixtureSourceState|| (fixtures.length?`${fixtures.length} fixtures`:'FotMob · ready');if(interviewState?.running){document.getElementById('intTod').textContent=nowTc();document.getElementById('intDur').textContent=fmtDur((Date.now()-interviewState.started)/1000)}}setInterval(tick,40);tick();
+function tick(){document.getElementById('globalTc').textContent=nowTc();document.getElementById('globalStatus').textContent=fixtureSourceState|| (fixtures.length?`${fixtures.length} fixtures`:'ESPN · ready');if(interviewState?.running){document.getElementById('intTod').textContent=nowTc();document.getElementById('intDur').textContent=fmtDur((Date.now()-interviewState.started)/1000)}}setInterval(tick,40);tick();
 function fmtDur(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>e.classList.remove('show'),1800)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
@@ -421,81 +404,58 @@ async function enrichFixtures(rows){
  await Promise.all(Array.from({length:Math.min(3,pending.length)},()=>worker()));
  return rows;
 }
-function normalizeFotmobCompetition(league){
- const leagueId=String(league?.id||league?.primaryId||'');
- if(leagueId==='142')return 'EFL Trophy';
- const raw=cleanText(league?.name||league?.localizedName||'').replace(/[’]/g,"'").toLowerCase();
- const mapped=FOTMOB_COMPETITION_ALIASES[raw]||null;
- if(!mapped)return null;
- // Domestic competitions must be the English competition, preventing similarly named leagues elsewhere.
- if(['Premier League','Championship','League One','League Two','WSL','EFL Trophy','Carabao Cup'].includes(mapped)){
-   const cc=String(league?.ccode||league?.countryCode||'').toUpperCase();
-   if(cc && cc!=='ENG')return null;
+function parseESPNFixtures(code,events,date){
+ const comp=ESPN_COMPETITIONS[code],out=[],seen=new Set();if(!comp)return out;
+ for(const e of events){
+   const c=e?.competitions?.[0],teams=c?.competitors||[];
+   const h=teams.find(t=>t.homeAway==='home')?.team,a=teams.find(t=>t.homeAway==='away')?.team;
+   const home=cleanText(h?.displayName||h?.name),away=cleanText(a?.displayName||a?.name),espnId=String(e?.id||'');
+   if(!home||!away||!/^\d+$/.test(espnId)||seen.has(espnId))continue;
+   const d=new Date(c?.date||e.date),valid=!Number.isNaN(d.getTime());
+   const localDate=valid?new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(d):date;
+   if(localDate!==date)continue;seen.add(espnId);
+   const st=c?.status?.type||e.status?.type||{};
+   out.push({id:`espn_${code}_${espnId}`,espnId,espnCode:code,homeId:String(h?.id||''),awayId:String(a?.id||''),comp,date,home,away,time:valid&&c?.timeValid!==false&&e?.timeValid!==false?d.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}):'',status:st.description||'',href:`https://www.espn.com/soccer/match/_/gameId/${espnId}`});
  }
- return mapped;
+ return out;
 }
-function fotmobKickoff(match){
- const utc=match?.status?.utcTime;
- if(utc){
-   const d=new Date(utc);
-   if(!Number.isNaN(d.getTime())) return d.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false});
+function cachedFixtures(date){return Object.values(db.espnFixtureCache?.[date]||{}).flat()}
+async function loadESPNFixtures(date){
+ if(!window.llBridge?.fetchESPNFixtures)throw Error('ESPN bridge unavailable');
+ const result=await window.llBridge.fetchESPNFixtures(date);
+ const byCode=new Map((result?.results||[]).map(r=>[r.code,r]));
+ const errors=[];let succeeded=0;
+ db.espnFixtureCache[date] ||= {};
+ for(const [code,comp] of Object.entries(ESPN_COMPETITIONS)){
+   const r=byCode.get(code);
+   if(!r||r.error||!Array.isArray(r.events)){errors.push(`${comp}: ${r?.error||'No response'}`);continue;}
+   db.espnFixtureCache[date][comp]=parseESPNFixtures(code,r.events,date);succeeded++;
  }
- const raw=cleanText(match?.time||'');
- const m=raw.match(/(?:^|\s)(\d{1,2}):(\d{2})(?:\s|$)/);
- return m?`${String(m[1]).padStart(2,'0')}:${m[2]}`:'';
+ saveDB();
+ const rows=cachedFixtures(date).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||a.comp.localeCompare(b.comp));
+ return {rows,errors,succeeded};
 }
-function parseFotmobMatches(payload,date){
- const out=[],seen=new Set();
- for(const league of payload?.leagues||[]){
-   const comp=normalizeFotmobCompetition(league);
-   if(!comp)continue;
-   for(const m of league.matches||[]){
-     const home=cleanText(m?.home?.longName||m?.home?.name||'');
-     const away=cleanText(m?.away?.longName||m?.away?.name||'');
-     const fotmobId=String(m?.id||'').trim();
-     if(!home||!away||!fotmobId)continue;
-     const key=`${comp}|${fotmobId}`;
-     if(seen.has(key))continue;seen.add(key);
-     out.push({
-       id:`fotmob_${fotmobId}`,fotmobId,leagueId:String(m?.leagueId||league?.id||league?.primaryId||''),
-       homeId:String(m?.home?.id||''),awayId:String(m?.away?.id||''),
-       comp,date,home,away,time:fotmobKickoff(m),
-       status:m?.status?.cancelled?'Cancelled':(m?.status?.finished?'FT':(m?.status?.started?'Live':'')),
-       href:`https://www.fotmob.com/en-GB/matches/${fotmobId}`
-     });
-   }
- }
- return out.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||a.comp.localeCompare(b.comp));
-}
-async function loadFotmobFixtures(date){
- if(!window.llBridge?.fetchFotmobMatches)throw new Error('FotMob bridge is unavailable');
- const result=await window.llBridge.fetchFotmobMatches(date);
- const rows=parseFotmobMatches(result?.data,date);
- const allowed=new Set(COMPETITIONS);
- const filtered=rows.filter(f=>allowed.has(f.comp));
- if(filtered.length){
-   db.fixtureCache[date]={};for(const f of filtered){(db.fixtureCache[date][f.comp] ||= []).push(f)}saveDB();
-   return {rows:filtered,errors:[],url:result?.url||''};
- }
- throw new Error('FotMob returned no fixtures from the nine supported competitions for this date');
-}
+let fixtureRequest=0;
 async function refreshFixtures(){
- const date=document.getElementById('dateInput').value||today();
- document.getElementById('globalStatus').textContent='Loading FotMob fixtures…';
- document.getElementById('fixtureList').innerHTML='<div class="card" style="padding:15px;color:#82919e">Loading the 9 supported competitions from FotMob…</div>';
+ const request=++fixtureRequest,date=document.getElementById('dateInput').value||today();
+ fixtureSourceState='Loading ESPN fixtures…';
+ document.getElementById('fixtureCount').textContent=fixtureSourceState;
+ document.getElementById('fixtureList').innerHTML='<div class="card" style="padding:15px;color:#82919e">Loading 10 competitions from ESPN…</div>';
  try{
-  const result=await loadFotmobFixtures(date);fixtures=result.rows;
-  fixtureSourceState=`FotMob · ${fixtures.length} fixtures`;
-  document.getElementById('fixtureCount').textContent=`${fixtures.length} FotMob fixtures for ${date}`;
+  const result=await loadESPNFixtures(date);if(request!==fixtureRequest)return;
+  fixtures=[...result.rows,...db.manual.filter(x=>x.date===date)];
+  const suffix=result.errors.length?` · ${result.errors.length}/10 feeds failed (cached where available)`:'';
+  fixtureSourceState=`ESPN · ${result.rows.length} fixtures${suffix}`;
+  document.getElementById('fixtureCount').textContent=`${result.rows.length} ESPN fixtures for ${date}${suffix}`;
+  document.getElementById('fixtureCount').title=result.errors.join('\n');
   populateCompFilters();renderFixtures();populateLoggerComp();
-  toast(`Loaded ${fixtures.length} FotMob fixtures`);
+  toast(result.errors.length?`ESPN: ${result.errors.length} feeds failed. See Settings to test.`:`Loaded ${result.rows.length} ESPN fixtures`);
  }catch(e){
-  const cached=Object.values(db.fixtureCache?.[date]||{}).flat().filter(f=>String(f.id||'').startsWith('fotmob_'));
-  fixtures=cached.length?cached:db.manual.filter(x=>x.date===date);
-  fixtureSourceState=cached.length?'FotMob unavailable · showing cached fixtures':'FotMob unavailable';
-  document.getElementById('fixtureCount').textContent=cached.length?`${cached.length} cached FotMob fixtures for ${date}`:`FotMob error: ${e.message||e}`;
-  populateCompFilters();renderFixtures();populateLoggerComp();
-  toast(cached.length?'FotMob connection failed — showing cached fixtures.':`FotMob failed: ${e.message||e}`);
+  if(request!==fixtureRequest)return;
+  fixtures=[...cachedFixtures(date),...db.manual.filter(x=>x.date===date)];
+  fixtureSourceState='ESPN connection failed';
+  document.getElementById('fixtureCount').textContent=`ESPN error: ${e.message||e} — cached fixtures where available`;
+  populateCompFilters();renderFixtures();populateLoggerComp();toast(fixtureSourceState);
  }
 }
 function populateCompFilters(){const s=document.getElementById('compFilter');const cur=s.value;s.innerHTML='<option value="ALL">All supported competitions</option>'+COMPETITIONS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(COMPETITIONS.includes(cur))s.value=cur}
@@ -510,12 +470,12 @@ function renderFixtures(){
 function shortComp(c){return c==='Premier League'?'PL':c==='Championship'?'CH':c==='League One'?'L1':c==='League Two'?'L2':c==='WSL'?'WSL':c==='EFL Trophy'?'ET':c==='Carabao Cup'?'CC':c==='UEFA Europa League'?'UEL':c==='UEFA Europa Conference League'?'UECL':c}
 
 function openFixture(f){
- current=f;db.logs[f.id]=db.logs[f.id]||[];
+ current=f;db.savedFixtures[f.id]=f;db.logs[f.id]=db.logs[f.id]||[];activeEventId=null;
  const existing=getSheet(f);
  const existingTeamsMatch=existing.sourceHome&&existing.sourceAway&&
    cleanText(existing.sourceHome).toLowerCase()===cleanText(f.home).toLowerCase()&&
    cleanText(existing.sourceAway).toLowerCase()===cleanText(f.away).toLowerCase();
- if(!existingTeamsMatch||!Array.isArray(existing.home)||existing.home.length!==11||!Array.isArray(existing.away)||existing.away.length!==11){
+ if((existing.sourceHome&&existing.sourceAway&&!existingTeamsMatch)||!Array.isArray(existing.home)||!Array.isArray(existing.away)){
    delete db.sheets[f.id];
  }
  saveDB();showView('logger');
@@ -537,7 +497,7 @@ function sheetText(a){return (a||[]).map(p=>(p.num?p.num+' ':'')+p.name).join('\
 function renderLineups(){
  const box=document.getElementById('lineups');if(!current){box.innerHTML='<div style="padding:12px;color:#7d8b98;font-size:11px">No match selected.</div>';return}
  const s=getSheet(current);const q=document.getElementById('playerSearch').value.toLowerCase();
- const block=(side,team,players,subs)=>`<section class="team-lineup"><div class="team-lineup-title">${esc(team)} · STARTING XI</div>${players.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>playerBtn(side,p,team)).join('')}<div class="subs-label">SUBSTITUTES</div>${subs.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>playerBtn(side,p,team,true)).join('')}</section>`;
+ const block=(side,team,players,subs)=>`<section class="team-lineup"><div class="team-lineup-title">${esc(team)} · STARTING XI</div>${players.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>playerBtn(side,p,team)).join('')}<div class="subs-label">SUBSTITUTES</div>${subs.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>playerBtn(side,p,team,true)).join('')}<button class="btn small" data-manager="${side}" style="width:100%;margin-top:3px" title="Log manager">${esc(s[side+'Manager']||'Manager')}</button></section>`;
  box.innerHTML=block('home',current.home,s.home||[],s.homeSubs||[])+block('away',current.away,s.away||[],s.awaySubs||[]);
  const x=selectedLog();const names=[x?.primaryPlayer?.name,x?.secondaryPlayer?.name].filter(Boolean);document.querySelectorAll('.player').forEach(b=>b.classList.toggle('selected',names.includes(b.dataset.name)));
 }
@@ -580,42 +540,36 @@ async function resolveSkyTeamsUrl(f){
  const sameId=skyTeamsUrl(href);
  return sameId||'';
 }
-function normFotmobTeam(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/\b(fc|afc|women|womens|ladies)\b/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()}
-function fotmobPlayer(p){return {num:String(p?.shirtNumber??p?.shirt??''),name:String(p?.name||p?.fullName||'').trim()}}
-function parseFotmobLineup(payload,f){
- const data=payload?.data||payload;const lineup=data?.content?.lineup;
- if(!lineup?.homeTeam||!lineup?.awayTeam)throw Error('FotMob has not published line-ups for this fixture yet');
- const general=data?.general||{};
- const gh=normFotmobTeam(general?.homeTeam?.name||lineup.homeTeam.name),ga=normFotmobTeam(general?.awayTeam?.name||lineup.awayTeam.name);
- const fh=normFotmobTeam(f.home),fa=normFotmobTeam(f.away);
- const detailHomeId=String(general?.homeTeam?.id||lineup.homeTeam.id||''),detailAwayId=String(general?.awayTeam?.id||lineup.awayTeam.id||'');
- if(f.homeId&&detailHomeId&&String(f.homeId)!==detailHomeId)throw Error('FotMob home-team ID does not match the selected fixture');
- if(f.awayId&&detailAwayId&&String(f.awayId)!==detailAwayId)throw Error('FotMob away-team ID does not match the selected fixture');
- if(!f.homeId&&fh&&gh && !(gh.includes(fh)||fh.includes(gh)) )throw Error(`FotMob match mismatch: expected ${f.home}, received ${general?.homeTeam?.name||lineup.homeTeam.name}`);
- if(!f.awayId&&fa&&ga && !(ga.includes(fa)||fa.includes(ga)) )throw Error(`FotMob match mismatch: expected ${f.away}, received ${general?.awayTeam?.name||lineup.awayTeam.name}`);
- const home=(lineup.homeTeam.starters||[]).map(fotmobPlayer).filter(p=>p.name);
- const away=(lineup.awayTeam.starters||[]).map(fotmobPlayer).filter(p=>p.name);
- const homeSubs=(lineup.homeTeam.subs||[]).map(fotmobPlayer).filter(p=>p.name);
- const awaySubs=(lineup.awayTeam.subs||[]).map(fotmobPlayer).filter(p=>p.name);
- if(home.length!==11||away.length!==11)throw Error(`Incomplete FotMob line-up: ${home.length}/${away.length} starters`);
- return {home,away,homeSubs,awaySubs,sourceHome:f.home,sourceAway:f.away,sourceUrl:`https://www.fotmob.com/en-GB/matches/${f.fotmobId||''}`,source:'FotMob'};
+function parseESPNLineup(response,f){
+ const data=response?.data,rosters=data?.rosters;
+ if(!Array.isArray(rosters))throw Error('ESPN has not published team sheets for this match yet');
+ const headerId=data?.header?.id;
+ if(headerId&&String(headerId)!==f.espnId)throw Error('ESPN match ID mismatch');
+ const read=(side,expectedId)=>{
+   const r=rosters.find(t=>t.homeAway===side);
+   if(!r||!Array.isArray(r.roster))throw Error(`Missing ${side} roster`);
+   if(expectedId&&String(r.team?.id||'')!==expectedId)throw Error(`ESPN ${side} team ID mismatch`);
+   const convert=p=>({num:String(p.jersey??''),name:cleanText(p.athlete?.displayName||p.athlete?.fullName)});
+   const starters=r.roster.filter(p=>p.starter===true).map(convert),subs=r.roster.filter(p=>p.starter===false).map(convert);
+   if(starters.length!==11||starters.some(p=>!p.name)||subs.some(p=>!p.name)||!subs.length)throw Error(`Incomplete ${side} team sheet (${starters.length} starters, ${subs.length} substitutes)`);
+   return {starters,subs};
+ };
+ const h=read('home',f.homeId),a=read('away',f.awayId);
+ return {home:h.starters,away:a.starters,homeSubs:h.subs,awaySubs:a.subs,sourceHome:f.home,sourceAway:f.away,sourceUrl:f.href,source:'ESPN'};
 }
 async function getLineups(){
  if(!current){toast('Select a fixture first.');return}
- const matchId=String(current.fotmobId||String(current.id||'').replace(/^fotmob_/,''));
- if(!/^\d+$/.test(matchId)){toast('This fixture has no FotMob match ID');return}
+ const f=current;
+ if(!f.espnCode||!f.espnId){toast('No ESPN match ID — use Team Sheets');return}
  const btn=document.getElementById('getLineupsBtn');btn.textContent='Loading…';btn.disabled=true;
  try{
-   if(!window.llBridge?.fetchFotmobMatchDetails)throw Error('FotMob match-details bridge is unavailable');
-   const response=await window.llBridge.fetchFotmobMatchDetails(matchId);
-   const parsed=parseFotmobLineup(response,current);
-   db.sheets[current.id]={...getSheet(current),...parsed};saveDB();renderLineups();
-   document.getElementById('loggerBanner').textContent=`Team sheets loaded — FotMob line-ups imported (${parsed.home.length} + ${parsed.away.length} starters).`;
-   toast('FotMob line-ups loaded');
+   if(!window.llBridge?.fetchESPNMatchDetails)throw Error('ESPN match-details bridge unavailable');
+   const response=await window.llBridge.fetchESPNMatchDetails(f.espnCode,f.espnId);
+   const parsed=parseESPNLineup(response,f);
+   db.sheets[f.id]={...getSheet(f),...parsed};saveDB();
+   if(current?.id===f.id){renderLineups();document.getElementById('loggerBanner').textContent='Team sheets loaded — ESPN line-ups imported (11 + 11 starters).';toast('ESPN line-ups loaded');}
  }catch(e){
-   const detail=String(e?.message||e||'Unknown error');
-   document.getElementById('loggerBanner').textContent=`FotMob line-ups unavailable (${detail}). Use Team Sheets for a manual fallback.`;
-   toast('Line-ups unavailable — use Team Sheets');
+   if(current?.id===f.id){document.getElementById('loggerBanner').textContent=`ESPN line-ups unavailable (${e.message||e}). Try again or use Team Sheets.`;toast('Line-ups unavailable — use Team Sheets');}
  }finally{btn.textContent='⟳ Get Line-ups';btn.disabled=false}
 }
 function parseLineupText(raw,f){
@@ -771,8 +725,8 @@ function renderReports(){
 }
 function fillSelect(id,first,arr,keep){const s=document.getElementById(id),old=keep||s.value;s.innerHTML=`<option>${first}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');if(arr.includes(old))s.value=old}
 
-function openTeamModal(){if(!current)return;const s=getSheet(current);document.getElementById('homeSheet').value=sheetText(s.home);document.getElementById('awaySheet').value=sheetText(s.away);document.getElementById('homeSubs').value=sheetText(s.homeSubs);document.getElementById('awaySubs').value=sheetText(s.awaySubs);document.getElementById('teamModal').classList.add('open')}
-function saveSheets(){if(!current)return;db.sheets[current.id]={home:parseSheet(document.getElementById('homeSheet').value),away:parseSheet(document.getElementById('awaySheet').value),homeSubs:parseSheet(document.getElementById('homeSubs').value),awaySubs:parseSheet(document.getElementById('awaySubs').value)};saveDB();renderLineups();document.getElementById('loggerBanner').textContent='Team sheets loaded — manual sheets saved for this match.';document.getElementById('teamModal').classList.remove('open');toast('Team sheets saved')}
+function openTeamModal(){if(!current)return;const s=getSheet(current);document.getElementById('homeManager').value=s.homeManager||'';document.getElementById('awayManager').value=s.awayManager||'';document.getElementById('homeSheet').value=sheetText(s.home);document.getElementById('awaySheet').value=sheetText(s.away);document.getElementById('homeSubs').value=sheetText(s.homeSubs);document.getElementById('awaySubs').value=sheetText(s.awaySubs);document.getElementById('teamModal').classList.add('open')}
+function saveSheets(){if(!current)return;db.sheets[current.id]={...getSheet(current),sourceHome:current.home,sourceAway:current.away,homeManager:document.getElementById('homeManager').value.trim(),awayManager:document.getElementById('awayManager').value.trim(),home:parseSheet(document.getElementById('homeSheet').value),away:parseSheet(document.getElementById('awaySheet').value),homeSubs:parseSheet(document.getElementById('homeSubs').value),awaySubs:parseSheet(document.getElementById('awaySubs').value)};saveDB();renderLineups();document.getElementById('loggerBanner').textContent='Team sheets loaded — manual sheets saved for this match.';document.getElementById('teamModal').classList.remove('open');toast('Team sheets saved')}
 
 function manualMatch(){document.getElementById('mDate').value=today();document.getElementById('manualModal').classList.add('open')}
 function createManual(){const f={id:'manual_'+Date.now(),comp:document.getElementById('mComp').value.trim()||'Premier League',date:document.getElementById('mDate').value||today(),home:document.getElementById('mHome').value.trim(),away:document.getElementById('mAway').value.trim(),time:document.getElementById('mKick').value.trim()||'TBC',href:document.getElementById('mHref').value.trim()};if(!f.home||!f.away){toast('Enter both teams');return}db.manual.push(f);saveDB();document.getElementById('manualModal').classList.remove('open');fixtures.push(f);openFixture(f)}
@@ -791,7 +745,8 @@ document.getElementById('topics').innerHTML=TOPICS.map(x=>`<button class="topic"
 
 document.addEventListener('click',e=>{
  const nav=e.target.closest('.nav button');if(nav){showView(nav.dataset.view);return}
- const f=e.target.closest('[data-fixture]');if(f){const x=fixtures.find(z=>z.id===f.dataset.fixture);if(x)openFixture(x);return}
+ const f=e.target.closest('[data-fixture]');if(f){const x=findSavedFixture(f.dataset.fixture);if(x)openFixture(x);return}
+ const mgr=e.target.closest('[data-manager]');if(mgr&&current){const side=mgr.dataset.manager;createPlayerEvent(getSheet(current)[side+'Manager']||'Manager',current[side],'');return}
  const p=e.target.closest('[data-player]');if(p){selectPlayerForLog(p.dataset.name,p.dataset.team,(p.dataset.player.split('|')[1]||''),p.dataset.side,p.dataset.sub==='1');return}
  const cam=e.target.closest('[data-cam]');if(cam){toggleCamera(cam.dataset.cam);return}
  const k=e.target.closest('[data-key]');if(k){if(!selectedLog())return;if(k.dataset.key==='SUBSTITUTION'){const x=selectedLog();if(!x?.secondaryPlayer){toast('Select one XI player and one substitute from the same team');return}if(!applySubstitution()){toast('Invalid substitution pair');return}updateActive({event:'SUBSTITUTION'});}else updateActive({event:k.dataset.key});document.querySelectorAll('.keyword').forEach(b=>b.classList.toggle('active',b===k));return}
@@ -813,7 +768,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{if(editEl('Modal').classList.contains('open')){if(e.key==='Escape')closeEventEdit();return}if(['1','2','3'].includes(e.key)&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA')rate(+e.key);if(e.code==='Space'&&document.getElementById('interviewsView').classList.contains('active')){e.preventDefault();markInterview()}});
 
-function renderSaved(){const arr=Object.entries(db.logs).map(([id,a])=>{const f=fixtures.find(x=>x.id===id)||db.manual.find(x=>x.id===id);return {f,a}}).filter(x=>x.a.length);document.getElementById('savedTab').innerHTML=arr.map(x=>`<button class="fixture" data-fixture="${esc(x.f?.id||'')}"><div><b>${x.a.length}</b><div class="fdate">logs</div></div><div>${esc(x.f?.comp||'')}</div><div class="teams">${esc(x.f?.home||'Unknown')} <span>v</span> ${esc(x.f?.away||'Unknown')}</div></button>`).join('')||'<div class="card" style="padding:15px;color:#71808d">No saved logs yet.</div>'}
+function findSavedFixture(id){return fixtures.find(x=>x.id===id)||db.savedFixtures[id]||db.manual.find(x=>x.id===id)||[...Object.values(db.fixtureCache||{}),...Object.values(db.espnFixtureCache||{})].flatMap(day=>Object.values(day||{}).flat()).find(x=>x.id===id)}
+function renderSaved(){const arr=Object.entries(db.logs).map(([id,a])=>{const f=findSavedFixture(id);return {f,a}}).filter(x=>x.a.length);document.getElementById('savedTab').innerHTML=arr.map(x=>`<button class="fixture" data-fixture="${esc(x.f?.id||'')}"><div><b>${x.a.length}</b><div class="fdate">logs</div></div><div>${esc(x.f?.comp||'')}</div><div class="teams">${esc(x.f?.home||'Unknown')} <span>v</span> ${esc(x.f?.away||'Unknown')}</div></button>`).join('')||'<div class="card" style="padding:15px;color:#71808d">No saved logs yet.</div>'}
 
 document.getElementById('dateInput').value=today();
 document.getElementById('dateInput').addEventListener('change',refreshFixtures);
@@ -823,7 +779,7 @@ document.getElementById('manualBtn').onclick=manualMatch;document.getElementById
 document.getElementById('getLineupsBtn').onclick=getLineups;document.getElementById('teamSheetsBtn').onclick=openTeamModal;document.getElementById('editTeamsBtn').onclick=openTeamModal;document.getElementById('saveSheets').onclick=saveSheets;
 document.getElementById('clearLogBtn').onclick=clearLog;document.getElementById('exportBtn').onclick=exportCSV;document.getElementById('addCamera').onclick=addCustomCamera;document.getElementById('saveLogMeta').onclick=saveLogMeta;
 document.getElementById('createManual').onclick=createManual;
-document.getElementById('testSky').onclick=async()=>{document.getElementById('testResult').textContent='Testing FotMob daily matches feed…';try{const x=await loadFotmobFixtures(today());document.getElementById('testResult').textContent=`FotMob feed OK — ${x.rows.length} supported fixtures found.`}catch(e){document.getElementById('testResult').textContent=`FotMob test failed: ${e.message||e}`}};
+document.getElementById('testSky').onclick=async()=>{const el=document.getElementById('testResult');el.textContent='Testing ESPN feeds…';try{const x=await loadESPNFixtures(document.getElementById('dateInput').value||today());el.textContent=`ESPN: ${x.succeeded}/10 feeds OK; ${x.rows.length} fixtures (including cache). ${x.errors.join(' | ')}`}catch(e){el.textContent=`ESPN test failed: ${e.message||e}`}};
 document.getElementById('wipeData').onclick=()=>{if(confirm('Delete all saved logger data from this browser?')){localStorage.removeItem(STORE);location.reload()}};
 document.getElementById('addInterview').onclick=addInterview;document.getElementById('createInterview').onclick=createInterview;document.getElementById('startInterview').onclick=startInterview;document.getElementById('markInterview').onclick=markInterview;document.getElementById('endInterview').onclick=endInterview;document.getElementById('intBack').onclick=()=>showView('matches');document.getElementById('clearInt').onclick=()=>{if(confirm('Clear interview log?')){db.interviews[interviewKey()]=[];saveDB();renderIntLog()}};
 document.getElementById('darkSwitch').onclick=e=>e.currentTarget.classList.toggle('on');

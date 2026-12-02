@@ -1,4 +1,15 @@
-# JH Match Logger v2.6
+# JH Match Logger v2.7
+
+- Replaces FotMob fixture and match detail calls with ESPN single-date scoreboards and match summaries for 10 competitions, including Scottish Premiership (SPFL / sco.1).
+- Fixture fetching uses three concurrent requests at most; individual feed failures are reported and cached per competition. Empty fixture dates are valid.
+- Both starting XIs and substitutes are validated before replacing a team sheet. Pre-match availability and SPFL coverage still require a live test. Manager names are entered manually in Team Sheets; manager buttons create ordinary logs.
+- Existing app ID and storage key are unchanged. ESPN match IDs are separate from FotMob IDs. Old saved logs remain accessible through Saved logs if their original fixture metadata is available; they are not automatically merged with ESPN fixtures. Back up CSVs before updating.
+- No changes to logging, incident groups, camera controls, editing, substitutions, or CSV format. ESPN endpoints are unofficial and access/coverage may change; check permission for workplace use.
+
+## Update/build
+Replace index.html, main.js, preload.js, package.json and README.md in the existing repository. Keep the existing .github/workflows/build-windows.yml and .gitignore (unchanged). Run Build Windows App in Actions and download the portable EXE artifact.
+
+## Previous version: v2.6
 
 ## v2.6 changes
 - Side-by-side team lists stretch to fill the lineup panel, with larger names and shirt numbers. Small displays or unusually long lists can scroll rather than clip players.

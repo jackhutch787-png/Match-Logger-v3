@@ -1,7 +1,7 @@
 {
   "name": "ll-match-logger",
-  "version": "2.6.0",
-  "description": "JH Match Logger v2.6 - FotMob fixtures and line-ups with editable logs",
+  "version": "2.7.0",
+  "description": "JH Match Logger v2.7 - ESPN fixtures and line-ups",
   "main": "main.js",
   "author": "JH Match Logger",
   "license": "MIT",
