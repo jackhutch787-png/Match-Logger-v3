@@ -85,6 +85,8 @@ input,select,textarea{background:var(--input);color:var(--text);border:1px solid
 .rating h4{font-size:10px}.ratebtn{font-size:15px;padding:5px 2px}.ratebtn span{font-size:8px}
 #cameraButtons{grid-template-columns:repeat(10,minmax(0,1fr)) !important;gap:5px !important}
 .cam{font-size:17px;min-height:33px;padding:4px 2px;overflow-wrap:anywhere}.cam:hover{border-color:#70adf4}
+.log-camera-badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;min-height:25px;border:1px solid #4679a3;border-radius:5px;padding:3px 6px;margin:2px;font-size:14px;line-height:1.1;font-weight:850;color:#e5f1ff;background:#19334c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}.event-table td:nth-child(6){min-width:65px}
+#addCamera{font-size:12px;white-space:nowrap}
 .logger-card{overflow:auto}.event-wrap{flex:1 0 150px}.event-table{min-width:640px}.event-table th,.event-table td{padding:5px 4px}.event-table td:last-child{white-space:nowrap}.event-table input{min-width:48px}.edit-event{font-size:10px;padding:4px 6px;margin-right:2px;color:#a8d0ff}
 .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.edit-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b8c6d1}.edit-grid input,.edit-grid select,.edit-grid textarea{width:100%;font-size:14px}.edit-wide{grid-column:1/-1}.edit-grid textarea{min-height:70px;resize:vertical}.edit-help{font-size:11px;line-height:1.4;color:#9eafbe;margin:10px 0}.edit-error{color:#ff9e9e;font-size:12px;min-height:16px}.edit-grid select option{color:var(--text)}
 @media(max-width:1200px){.sidebar{width:130px;flex-basis:130px}.brand{font-size:11px}.match-grid{grid-template-columns:minmax(290px,37%) minmax(0,1fr)}.keyword-row{grid-template-columns:minmax(0,1fr) 70px}.keyword{font-size:10px}.keyword-group h4{font-size:9px}.cam{font-size:15px}}
@@ -145,7 +147,7 @@ input,select,textarea{background:var(--input);color:var(--text);border:1px solid
        <div class="keywords" id="keywords"></div>
        <div class="rating"><h4>Star rating</h4><button class="ratebtn" data-rate="1">★<span>ONE STAR</span></button><button class="ratebtn" data-rate="2">★★<span>TWO STAR</span></button><button class="ratebtn" data-rate="3">★★★<span>THREE STAR</span></button><div style="font-size:7px;color:#748390;padding:3px">Player → keyword → rating. Press 1, 2, 3.</div></div>
       </div>
-      <div style="padding:0 7px 7px"><div class="label" style="margin-bottom:5px">Cameras <span style="color:#536575;font-weight:600;text-transform:none;letter-spacing:0">(select after choosing a player)</span></div><div id="cameraButtons" style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px"></div><div style="display:flex;gap:5px;margin-top:5px"><input id="customCamera" placeholder="Custom camera e.g. RF2" style="flex:1;padding:6px;font-size:8px"><button class="btn small" id="addCamera">Add custom</button><input id="evsInput" placeholder="EVS clip number" style="width:130px;padding:6px;font-size:8px"><button class="btn small" id="saveLogMeta">Save meta</button></div></div>
+      <div style="padding:0 7px 7px"><div class="label" style="margin-bottom:5px">Cameras <span style="color:#536575;font-weight:600;text-transform:none;letter-spacing:0">(select after choosing a player)</span></div><div id="cameraButtons" style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px"></div><div style="display:flex;gap:5px;margin-top:5px"><input id="customCamera" placeholder="Custom camera e.g. RF2" aria-label="Custom camera name or number" style="flex:1;min-width:0;padding:6px;font-size:13px"><button class="btn small" id="addCamera">Add custom</button><input id="evsInput" placeholder="EVS clip number" style="width:130px;padding:6px;font-size:8px"><button class="btn small" id="saveLogMeta">Save meta</button></div></div>
       <div class="event-wrap">
        <div class="event-title">EVENT LOG <input id="eventSearch" placeholder="Filter this log..."></div>
        <div style="flex:1;min-height:0;overflow:auto"><table class="event-table"><thead><tr><th>Clip number</th><th>Time code</th><th>Player</th><th>Team</th><th>Event</th><th>Cameras</th><th>EVS</th><th>Rating</th><th>Notes</th><th></th></tr></thead><tbody id="eventBody"></tbody></table></div>
@@ -233,7 +235,7 @@ const KEYWORD_GROUPS=[
  ['Attacking',['GOAL','SHOT','CHANCE','CROSS','POST / BAR HIT','RUN / SKILL','HOLD UP PLAY','WING PLAY','OFFSIDE']],
  ['Defensive',['TACKLE','INTERCEPTION','CLEARANCE','SAVE','BLOCK','PRESSING']],
  ['General play',['PASS','TEAM SHAPE','AERIAL DUEL','PASSING FROM BACK','BAD PLAY','FOUL','PENALTY INCIDENT','YELLOW CARD','RED CARD']],
- ['Production',['CLOSE UP','SUBSTITUTION']]
+ ['Production',['CLOSE UP','SUBSTITUTION','REACTION','MANAGER SHOT','CROWD SHOT','BENCH REACTION','LHS PLAY','RHS PLAY']]
 ];
 const KEYWORDS=KEYWORD_GROUPS.flatMap(([,items])=>items);
 const TOPICS=['TEAM NEWS','INJURY','TRANSFER','CONTRACT','PERFORMANCE','TACTICS','REFEREE / VAR','PRAISE','CRITICISM','EMOTIONAL','CONTROVERSY','FUTURE / NEXT GAME','FANS','OWNERSHIP','INDIVIDUAL PLAYER','QUOTE OF THE DAY'];
@@ -633,11 +635,27 @@ function camerasForLog(){const x=selectedLog();return x?(x.cameras||[]):[]}
 function cameraPresets(){if(!current)return [];db.cameraPresets=db.cameraPresets||{};db.cameraPresets[current.id]=db.cameraPresets[current.id]||[];return db.cameraPresets[current.id]}
 function renderCameras(){const box=document.getElementById('cameraButtons');if(!box)return;const cams=camerasForLog();const custom=cameraPresets();const all=[...new Set([...Array.from({length:20},(_,i)=>String(i+1)),...custom,...cams])];box.innerHTML=all.map(n=>`<button class="cam ${cams.includes(n)?'active':''}" data-cam="${esc(n)}">${esc(n)}</button>`).join('')}
 function toggleCamera(c){const x=selectedLog();if(!x)return;const a=[...(x.cameras||[])];const i=a.indexOf(c);if(i>=0)a.splice(i,1);else a.push(c);updateActive({cameras:a})}
-function addCustomCamera(){const v=document.getElementById('customCamera').value.trim();if(!v||!current||!selectedLog())return;const p=cameraPresets();if(!p.includes(v)){p.push(v);saveDB()}toggleCamera(v);document.getElementById('customCamera').value=''}
+function addCustomCamera(){
+ const input=document.getElementById('customCamera'),v=input.value.trim();
+ if(!current){toast('Open a match first');return;}
+ if(!v){toast('Enter a custom camera name or number');input.focus();return;}
+ const p=cameraPresets();
+ if(!Array.from({length:20},(_,i)=>String(i+1)).includes(v)&&!p.includes(v)){p.push(v);}
+ const active=logs().find(x=>x.id===activeEventId);
+ if(active&&!((active.cameras||[]).includes(v))){updateActive({cameras:[...(active.cameras||[]),v]});}
+ else {saveDB();renderCameras();}
+ input.value='';
+ toast(active?`Camera ${v} selected`:`Camera ${v} added — select a player to log it`);
+}
 function saveLogMeta(){if(!selectedLog())return;updateActive({evs:document.getElementById('evsInput').value.trim()});toast('Log metadata saved')}
 function keywordsRender(){document.getElementById('keywords').innerHTML=KEYWORD_GROUPS.map(([title,items])=>`<section class="keyword-group"><h4>${esc(title)}</h4>${items.map(k=>`<button class="keyword ${k==='RED CARD'?'red':k==='YELLOW CARD'?'yellow':''}" data-key="${esc(k)}">${esc(k)}</button>`).join('')}</section>`).join('')}
 keywordsRender();
 function logs(){return current?(db.logs[current.id]||[]):[]}
+// Sort a copy for display/export; keep insertion order and active-event selection intact.
+function chronologicalLogs(items){
+ const timeFrames=x=>{const m=String(x.time||'').match(/^(\d{1,2}):([0-5]\d):([0-5]\d)(?::([0-2]\d))?$/);if(!m||+m[1]>23||+(m[4]||0)>24)return Infinity;return ((+m[1]*60 + +m[2])*60 + +m[3])*25 + +(m[4]||0);};
+ return [...items].sort((a,b)=>{const x=timeFrames(a),y=timeFrames(b);return x===y?0:x<y?-1:1;});
+}
 function selectedLog(){return logs().find(x=>x.id===activeEventId)||logs().slice(-1)[0]}
 function createPlayerEvent(name,team,num,side='',isSub=false){
  if(!current)return;const e={id:'e'+Date.now()+Math.random().toString(36).slice(2,7),clip:'',time:nowTc(),player:num?`${num}. ${name}`:name,team,event:'',rating:'',note:'',cameras:[],evs:'',primaryPlayer:{name,num:String(num||''),team,side,isSub:!!isSub},secondaryPlayer:null};
@@ -664,9 +682,9 @@ function applySubstitution(){
 }
 function updateActive(patch){const arr=logs();const idx=arr.findIndex(x=>x.id===activeEventId);if(idx<0)return;arr[idx]={...arr[idx],...patch};db.logs[current.id]=arr;saveDB();renderEvents()}
 function renderEvents(){
- const q=document.getElementById('eventSearch').value.toLowerCase();let arr=logs().filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+ const q=document.getElementById('eventSearch').value.toLowerCase();let arr=chronologicalLogs(logs().filter(x=>JSON.stringify(x).toLowerCase().includes(q)));
  const body=document.getElementById('eventBody');body.innerHTML=arr.map(x=>`<tr class="${x.id===activeEventId?'active':''}" data-row="${x.id}">
- <td><input value="${esc(x.clip)}" data-field="clip"></td><td>${esc(x.time)}</td><td>${esc(x.player)}</td><td>${esc(x.team)}</td><td><b>${esc(x.event||'—')}</b></td><td>${(x.cameras||[]).map(c=>`<span style="display:inline-block;border:1px solid #2d5b83;border-radius:4px;padding:2px 4px;margin:1px;font-size:7px">${esc(c)}</span>`).join('')||'—'}</td><td><input value="${esc(x.evs||'')}" placeholder="EVS" data-field="evs"></td><td>${x.rating?'★'.repeat(+x.rating):'—'}</td><td><input value="${esc(x.note)}" placeholder="Type a note..." data-field="note"></td><td><button class="btn edit-event" data-edit-event="${esc(x.id)}" title="Edit this log entry">Edit</button><button class="xbtn" data-delete="${x.id}">×</button></td></tr>`).join('');
+ <td><input value="${esc(x.clip)}" data-field="clip"></td><td>${esc(x.time)}</td><td>${esc(x.player)}</td><td>${esc(x.team)}</td><td><b>${esc(x.event||'—')}</b></td><td>${(x.cameras||[]).map(c=>`<span class="log-camera-badge">${esc(c)}</span>`).join('')||'—'}</td><td><input value="${esc(x.evs||'')}" placeholder="EVS" data-field="evs"></td><td>${x.rating?'★'.repeat(+x.rating):'—'}</td><td><input value="${esc(x.note)}" placeholder="Type a note..." data-field="note"></td><td><button class="btn edit-event" data-edit-event="${esc(x.id)}" title="Edit this log entry">Edit</button><button class="xbtn" data-delete="${x.id}">×</button></td></tr>`).join('');
  if(!arr.length)body.innerHTML='<tr><td colspan="10" style="text-align:center;color:#6f7e8b;padding:30px">No events logged yet. Click a player to start.</td></tr>';
  document.getElementById('eventCount').textContent=logs().length;renderCameras();const sl=selectedLog();document.querySelectorAll('.keyword').forEach(b=>b.classList.toggle('active',b.dataset.key===sl?.event));document.getElementById('evsInput').value=sl?.evs||'';document.getElementById('homeCount').textContent=`${current?.home||'Home'} ${logs().filter(x=>x.team===current?.home).length}`;document.getElementById('awayCount').textContent=`${current?.away||'Away'} ${logs().filter(x=>x.team===current?.away).length}`;
 }
@@ -708,10 +726,10 @@ function rate(n){if(!selectedLog())return;updateActive({rating:String(n)})}
 function deleteEvent(id){db.logs[current.id]=logs().filter(x=>x.id!==id);if(activeEventId===id)activeEventId=null;saveDB();renderEvents()}
 function clearLog(){if(!current||!confirm('Clear every log for this match?'))return;db.logs[current.id]=[];activeEventId=null;saveDB();renderEvents();toast('Log cleared')}
 
-function exportCSV(){if(!current)return;const rows=[['Clip number','Time code','Player','Team','Event','Cameras','EVS','Rating','Notes'],...logs().map(x=>[x.clip,x.time,x.player,x.team,x.event,(x.cameras||[]).join(' '),x.evs||'',x.rating,x.note])];const csv=rows.map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${current.home} v ${current.away} - log.csv`;a.click()}
+function exportCSV(){if(!current)return;const rows=[['Clip number','Time code','Player','Team','Event','Cameras','EVS','Rating','Notes'],...chronologicalLogs(logs()).map(x=>[x.clip,x.time,x.player,x.team,x.event,(x.cameras||[]).join(' '),x.evs||'',x.rating,x.note])];const csv=rows.map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${current.home} v ${current.away} - log.csv`;a.click()}
 
 function renderReports(){
- const all=Object.entries(db.logs).flatMap(([id,arr])=>arr.map(x=>({...x,matchId:id})));let arr=all;
+ const all=Object.entries(db.logs).flatMap(([id,arr])=>chronologicalLogs(arr).map(x=>({...x,matchId:id})));let arr=all;
  const search=document.getElementById('reportGlobalSearch').value.toLowerCase();if(search)arr=arr.filter(x=>JSON.stringify(x).toLowerCase().includes(search));
  const p=document.getElementById('rPlayer').value,t=document.getElementById('rTeam').value,e=document.getElementById('rEvent').value,r=document.getElementById('rRating').value;
  if(p!=='Any player')arr=arr.filter(x=>x.player===p);if(t!=='Any team')arr=arr.filter(x=>x.team===t);if(e!=='Any event')arr=arr.filter(x=>x.event===e);if(r!=='Any')arr=arr.filter(x=>x.rating===r);
@@ -777,7 +795,7 @@ document.getElementById('todayBtn').onclick=()=>{document.getElementById('dateIn
 document.getElementById('refreshBtn').onclick=()=>refreshFixtures();
 document.getElementById('manualBtn').onclick=manualMatch;document.getElementById('newMatchBtn').onclick=manualMatch;
 document.getElementById('getLineupsBtn').onclick=getLineups;document.getElementById('teamSheetsBtn').onclick=openTeamModal;document.getElementById('editTeamsBtn').onclick=openTeamModal;document.getElementById('saveSheets').onclick=saveSheets;
-document.getElementById('clearLogBtn').onclick=clearLog;document.getElementById('exportBtn').onclick=exportCSV;document.getElementById('addCamera').onclick=addCustomCamera;document.getElementById('saveLogMeta').onclick=saveLogMeta;
+document.getElementById('clearLogBtn').onclick=clearLog;document.getElementById('exportBtn').onclick=exportCSV;document.getElementById('addCamera').onclick=addCustomCamera;document.getElementById('customCamera').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();addCustomCamera();}});document.getElementById('saveLogMeta').onclick=saveLogMeta;
 document.getElementById('createManual').onclick=createManual;
 document.getElementById('testSky').onclick=async()=>{const el=document.getElementById('testResult');el.textContent='Testing ESPN feeds…';try{const x=await loadESPNFixtures(document.getElementById('dateInput').value||today());el.textContent=`ESPN: ${x.succeeded}/10 feeds OK; ${x.rows.length} fixtures (including cache). ${x.errors.join(' | ')}`}catch(e){el.textContent=`ESPN test failed: ${e.message||e}`}};
 document.getElementById('wipeData').onclick=()=>{if(confirm('Delete all saved logger data from this browser?')){localStorage.removeItem(STORE);location.reload()}};
